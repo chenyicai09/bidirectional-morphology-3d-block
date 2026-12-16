@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/types.ts","./src/components/block3dviewer.tsx","./src/components/blockisopreview.tsx","./src/components/correlationmatrixmodal.tsx","./src/components/nycspatialmap.tsx","./src/components/somencodingvisualizer.tsx","./src/components/somgridexplorer.tsx","./src/lib/blockstore.ts","./src/lib/somengine.ts"],"version":"5.7.3"}
