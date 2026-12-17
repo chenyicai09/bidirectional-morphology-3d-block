@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Grid3X3, LayoutGrid, EyeOff } from 'lucide-react';
+import { Grid3X3, LayoutGrid, EyeOff, Sparkles } from 'lucide-react';
 import type { IndicatorMeta, SomModelData } from '../types';
 import { BlockIsoPreview } from './BlockIsoPreview';
 
@@ -18,10 +18,21 @@ interface SomGridExplorerProps {
   onUserInteract?: () => void;
 }
 
-function monochromeRampCss(t: number, alpha = 0.28): string {
+function viridisCss(t: number, alpha = 0.85): string {
   const c = Math.max(0, Math.min(1, t));
-  const v = Math.round(235 - c * 150);
-  return `rgba(${v}, ${v + 2}, ${v + 5}, ${alpha + c * 0.45})`;
+  let r: number, g: number, b: number;
+  if (c < 0.5) {
+    const u = c * 2;
+    r = 68 + u * (33 - 68);
+    g = 1 + u * (145 - 1);
+    b = 84 + u * (140 - 84);
+  } else {
+    const u = (c - 0.5) * 2;
+    r = 33 + u * (253 - 33);
+    g = 145 + u * (231 - 145);
+    b = 140 + u * (37 - 140);
+  }
+  return `rgba(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)}, ${alpha})`;
 }
 
 export const SomGridExplorer: React.FC<SomGridExplorerProps> = ({
@@ -44,13 +55,10 @@ export const SomGridExplorer: React.FC<SomGridExplorerProps> = ({
 
   const cellBackgrounds = useMemo(() => {
     if (colorMode === 'rgb') {
-      return som.rgbColors.map(([r, g, b]) => {
-        // Desaturated architectural pastel-slate tone so ink-line 3D blocks stay crisp
-        const mr = Math.round(185 + r * 55);
-        const mg = Math.round(188 + g * 52);
-        const mb = Math.round(192 + b * 52);
-        return `rgba(${mr}, ${mg}, ${mb}, 0.72)`;
-      });
+      return som.rgbColors.map(
+        ([r, g, b]) =>
+          `rgba(${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)}, 0.82)`
+      );
     }
     if (colorMode === 'activation') {
       let minD = Infinity,
@@ -62,7 +70,10 @@ export const SomGridExplorer: React.FC<SomGridExplorerProps> = ({
       const span = Math.max(maxD - minD, 1e-6);
       return Array.from({ length: 100 }, (_, k) => {
         const sim = Math.pow(1 - (activeEncoding[k] - minD) / span, 2.6);
-        return monochromeRampCss(sim, 0.22);
+        const r = Math.round(14 + sim * 56);
+        const g = Math.round(20 + sim * 189);
+        const b = Math.round(35 + sim * 220);
+        return `rgba(${r}, ${g}, ${b}, 0.92)`;
       });
     }
     if (colorMode === 'component') {
@@ -70,11 +81,11 @@ export const SomGridExplorer: React.FC<SomGridExplorerProps> = ({
       const minV = Math.min(...vals);
       const maxV = Math.max(...vals);
       const span = Math.max(maxV - minV, 1e-6);
-      return vals.map((v) => monochromeRampCss((v - minV) / span, 0.22));
+      return vals.map((v) => viridisCss((v - minV) / span, 0.82));
     }
     const maxCnt = Math.max(...som.neuronCounts, 1);
     return som.neuronCounts.map((cnt) =>
-      cnt === 0 ? 'rgba(17, 19, 23, 0.05)' : monochromeRampCss(Math.sqrt(cnt / maxCnt), 0.22)
+      cnt === 0 ? 'rgba(15, 23, 42, 0.95)' : viridisCss(Math.sqrt(cnt / maxCnt), 0.8)
     );
   }, [colorMode, som, activeEncoding, safeCompIdx]);
 
@@ -89,24 +100,27 @@ export const SomGridExplorer: React.FC<SomGridExplorerProps> = ({
   const unusedCount = som.neuronCounts.filter((c) => c === 0).length;
 
   return (
-    <div className="border border-[#111317]/22 bg-[#D6DAE0]/55 p-4 flex flex-col gap-3">
+    <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <div className="flex items-center gap-2.5">
-            <h2 className="text-sm font-semibold text-[#111317]">
-              10×10 SOM Topology — {som.id}
+          <div className="flex items-center gap-2">
+            <h2 className="text-sm font-semibold text-white">
+              10×10 SOM Topology Map — {som.id}
             </h2>
-            <span className="px-2 py-0.5 text-[10px] font-mono border border-[#111317]/25 text-[#3A3F47]">
-              {100 - unusedCount}/100 active
+            <span className="px-2 py-0.5 text-[10px] font-mono rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+              {100 - unusedCount}/100 active neurons
             </span>
           </div>
+          <p className="text-xs text-slate-400 mt-0.5">
+            Click any neuron to inspect its clustered 3D NYC blocks. Glowing rings indicate Target BMU (#1–#3).
+          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex border border-[#111317]/28 text-[11px]">
+          <div className="inline-flex rounded-lg bg-slate-950 p-0.5 border border-slate-800 text-[11px]">
             {(
               [
-                ['rgb', 'Topology'],
+                ['rgb', 'Weight RGB (Fig.6)'],
                 ['activation', 'SOMEncoding'],
                 ['component', 'UMI Plane'],
                 ['density', 'Density'],
@@ -115,10 +129,10 @@ export const SomGridExplorer: React.FC<SomGridExplorerProps> = ({
               <button
                 key={m}
                 onClick={() => setColorMode(m)}
-                className={`px-2.5 py-1 font-medium transition cursor-pointer ${
+                className={`px-2 py-1 rounded-md font-medium transition cursor-pointer ${
                   colorMode === m
-                    ? 'bg-[#111317] text-white font-semibold'
-                    : 'text-[#4E545C] hover:text-[#111317]'
+                    ? 'bg-sky-500/25 text-sky-300 border border-sky-500/40'
+                    : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
                 {label}
@@ -130,7 +144,7 @@ export const SomGridExplorer: React.FC<SomGridExplorerProps> = ({
             <select
               value={safeCompIdx}
               onChange={(e) => setComponentIdx(Number(e.target.value))}
-              className="bg-[#DCE0E5] border border-[#111317]/30 px-2 py-1 text-xs text-[#111317] focus:outline-none"
+              className="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-sky-300 focus:outline-none focus:border-sky-500"
             >
               {som.featureIds.map((fid, idx) => {
                 const meta = indicators[som.featureIndices[idx]];
@@ -143,12 +157,12 @@ export const SomGridExplorer: React.FC<SomGridExplorerProps> = ({
             </select>
           )}
 
-          <div className="inline-flex border border-[#111317]/28">
+          <div className="inline-flex rounded-lg bg-slate-950 p-0.5 border border-slate-800">
             <button
               onClick={() => setCellModelMode('1x1')}
               title="1 Block per Neuron (Paper Fig. 6)"
-              className={`p-1.5 transition cursor-pointer ${
-                cellModelMode === '1x1' ? 'bg-[#111317] text-white' : 'text-[#4E545C] hover:text-[#111317]'
+              className={`p-1.5 rounded-md transition cursor-pointer ${
+                cellModelMode === '1x1' ? 'bg-slate-800 text-sky-300' : 'text-slate-400 hover:text-white'
               }`}
             >
               <Grid3X3 className="w-3.5 h-3.5" />
@@ -156,17 +170,17 @@ export const SomGridExplorer: React.FC<SomGridExplorerProps> = ({
             <button
               onClick={() => setCellModelMode('2x2')}
               title="4 Blocks per Neuron (Paper Fig. 7)"
-              className={`p-1.5 transition cursor-pointer ${
-                cellModelMode === '2x2' ? 'bg-[#111317] text-white' : 'text-[#4E545C] hover:text-[#111317]'
+              className={`p-1.5 rounded-md transition cursor-pointer ${
+                cellModelMode === '2x2' ? 'bg-slate-800 text-sky-300' : 'text-slate-400 hover:text-white'
               }`}
             >
               <LayoutGrid className="w-3.5 h-3.5" />
             </button>
             <button
               onClick={() => setCellModelMode('none')}
-              title="Cells Only"
-              className={`p-1.5 transition cursor-pointer ${
-                cellModelMode === 'none' ? 'bg-[#111317] text-white' : 'text-[#4E545C] hover:text-[#111317]'
+              title="Color Cells Only"
+              className={`p-1.5 rounded-md transition cursor-pointer ${
+                cellModelMode === 'none' ? 'bg-slate-800 text-sky-300' : 'text-slate-400 hover:text-white'
               }`}
             >
               <EyeOff className="w-3.5 h-3.5" />
@@ -175,7 +189,7 @@ export const SomGridExplorer: React.FC<SomGridExplorerProps> = ({
         </div>
       </div>
 
-      <div className="w-full aspect-square max-w-[660px] mx-auto grid grid-cols-10 grid-rows-10 gap-[2px] p-1.5 bg-[#C5C9CF] border border-[#111317]/25">
+      <div className="w-full aspect-square max-w-[680px] mx-auto grid grid-cols-10 grid-rows-10 gap-1 p-1.5 rounded-xl bg-slate-950 border border-slate-800 shadow-inner">
         {Array.from({ length: 100 }, (_, k) => {
           const count = som.neuronCounts[k];
           const reps = som.neuronTopSamples[k];
@@ -190,27 +204,22 @@ export const SomGridExplorer: React.FC<SomGridExplorerProps> = ({
                 setInspectedNeuron(k);
                 onUserInteract?.();
               }}
-              style={{ backgroundColor: isBmu ? '#111317' : cellBackgrounds[k] }}
+              style={{ backgroundColor: cellBackgrounds[k] }}
               title={`Neuron (${Math.floor(k / 10)}, ${k % 10}) | ${count} blocks | d(x̂, w) = ${activeEncoding[k].toFixed(3)}`}
-              className={`relative overflow-hidden flex items-center justify-center cursor-pointer transition-transform hover:scale-[1.04] hover:z-20 select-none ${
+              className={`relative rounded overflow-hidden flex items-center justify-center cursor-pointer transition-transform hover:scale-[1.05] hover:z-20 select-none ${
                 isBmu
-                  ? 'ring-2 ring-[#111317] z-10'
+                  ? 'ring-2 ring-rose-400 shadow-[0_0_14px_rgba(251,113,133,0.75)] z-10'
                   : rankBadge
-                    ? 'ring-1 ring-[#111317] z-10'
+                    ? 'ring-1 ring-sky-300/90 z-10'
                     : isInspected
-                      ? 'ring-2 ring-[#111317]/70 z-10'
-                      : 'border border-[#111317]/15'
+                      ? 'ring-2 ring-amber-300 z-10'
+                      : 'border border-white/10'
               }`}
             >
               {count === 0 ? (
-                <span className="text-[9px] font-mono text-[#6E747C]">∅</span>
+                <span className="text-[9px] font-mono text-slate-600">∅</span>
               ) : cellModelMode === '1x1' && reps.length > 0 ? (
-                <BlockIsoPreview
-                  sampleIndex={reps[0]}
-                  size={56}
-                  colorMode="wireframe"
-                  darkBg={isBmu}
-                />
+                <BlockIsoPreview sampleIndex={reps[0]} size={56} colorMode="studio" darkBg={true} />
               ) : cellModelMode === '2x2' && reps.length > 0 ? (
                 <div className="grid grid-cols-2 grid-rows-2 w-full h-full place-items-center">
                   {reps.slice(0, 4).map((sIdx) => (
@@ -218,27 +227,23 @@ export const SomGridExplorer: React.FC<SomGridExplorerProps> = ({
                       key={sIdx}
                       sampleIndex={sIdx}
                       size={27}
-                      colorMode="wireframe"
-                      darkBg={isBmu}
+                      colorMode="studio"
+                      darkBg={true}
                     />
                   ))}
                 </div>
               ) : (
-                <span
-                  className={`text-[10px] font-mono font-semibold ${
-                    isBmu ? 'text-white' : 'text-[#111317]'
-                  }`}
-                >
+                <span className="text-[10px] font-mono font-semibold text-white drop-shadow">
                   {count}
                 </span>
               )}
 
               {rankBadge && (
                 <span
-                  className={`absolute top-0.5 left-0.5 px-1 py-0 text-[8px] font-bold leading-tight ${
+                  className={`absolute top-0.5 left-0.5 px-1 py-0 text-[8px] font-bold rounded leading-tight shadow ${
                     rankBadge === 1
-                      ? 'bg-white text-[#111317]'
-                      : 'bg-[#111317] text-white'
+                      ? 'bg-rose-500 text-white'
+                      : 'bg-sky-500/90 text-slate-950'
                   }`}
                 >
                   {rankBadge === 1 ? 'BMU' : `#${rankBadge}`}
@@ -249,18 +254,21 @@ export const SomGridExplorer: React.FC<SomGridExplorerProps> = ({
         })}
       </div>
 
-      <div className="border border-[#111317]/20 bg-[#DCE0E5]/65 p-3">
-        <div className="flex items-center justify-between mb-2 text-xs">
-          <span className="font-semibold text-[#111317]">
-            Neuron ({Math.floor(activeNeuron / 10)}, {activeNeuron % 10}) —{' '}
-            {som.neuronCounts[activeNeuron]} blocks
-          </span>
-          <span className="text-[11px] text-[#5E646C]">Click block to set as Target</span>
+      <div className="rounded-lg bg-slate-950/80 border border-slate-800 p-3">
+        <div className="flex items-center justify-between mb-2">
+          <div className="flex items-center gap-2 text-xs">
+            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+            <span className="font-semibold text-slate-200">
+              Neuron ({Math.floor(activeNeuron / 10)}, {activeNeuron % 10}) Cluster Representatives
+            </span>
+            <span className="text-slate-400">({som.neuronCounts[activeNeuron]} blocks in BMU)</span>
+          </div>
+          <span className="text-[11px] text-slate-500">Click a block to set as Target</span>
         </div>
 
         {activeNeuronSamples.length === 0 ? (
-          <div className="text-xs text-[#5E646C] py-3 text-center">
-            Unused SOM neuron (0 blocks assigned as BMU).
+          <div className="text-xs text-slate-500 py-4 text-center">
+            Unused SOM neuron (0 blocks assigned as BMU — see Paper Fig. A.15 discussion).
           </div>
         ) : (
           <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
@@ -270,19 +278,16 @@ export const SomGridExplorer: React.FC<SomGridExplorerProps> = ({
                 <button
                   key={sIdx}
                   onClick={() => onSelectSample(sIdx)}
-                  className={`flex flex-col items-center p-1.5 border transition cursor-pointer ${
+                  className={`flex flex-col items-center p-1.5 rounded-lg border transition cursor-pointer ${
                     isSelected
-                      ? 'bg-[#111317] text-white border-[#111317]'
-                      : 'bg-transparent text-[#111317] border-[#111317]/22 hover:border-[#111317]'
+                      ? 'bg-sky-500/15 border-sky-400'
+                      : 'bg-slate-900/70 border-slate-800 hover:border-slate-600'
                   }`}
                 >
-                  <BlockIsoPreview
-                    sampleIndex={sIdx}
-                    size={72}
-                    colorMode="wireframe"
-                    darkBg={isSelected}
-                  />
-                  <span className="text-[10px] font-mono mt-1">AOI #{aoiIds[sIdx]}</span>
+                  <BlockIsoPreview sampleIndex={sIdx} size={74} colorMode="height" darkBg={true} />
+                  <span className="text-[10px] font-mono text-slate-300 mt-1">
+                    AOI #{aoiIds[sIdx]}
+                  </span>
                 </button>
               );
             })}

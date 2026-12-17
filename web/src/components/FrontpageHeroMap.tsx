@@ -1,28 +1,24 @@
 import React, { useEffect, useRef } from 'react';
-import type { RetrievalItem } from '../types';
+import type { RetrievalItem, SomModelData } from '../types';
 
 interface FrontpageHeroMapProps {
   locations: Float32Array; // N * 2 (lon, lat)
-  numBlocks: number;
+  bmus: Uint8Array;
+  som: SomModelData;
   retrievedItems: RetrievalItem[];
-  activeRankIdx: number;
-  onSelectRank: (rankIdx: number) => void;
+  onSelectSample: (sampleIndex: number) => void;
 }
 
-/**
- * Frameless architectural monochrome ink-stipple map of all 14,248 NYC blocks
- * floating directly on the cool silver-grey studio canvas.
- */
 export const FrontpageHeroMap: React.FC<FrontpageHeroMapProps> = ({
   locations,
-  numBlocks,
+  bmus,
+  som,
   retrievedItems,
-  activeRankIdx,
-  onSelectRank,
+  onSelectSample,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const stateRef = useRef({ retrievedItems, activeRankIdx });
-  stateRef.current = { retrievedItems, activeRankIdx };
+  const itemsRef = useRef<RetrievalItem[]>(retrievedItems);
+  itemsRef.current = retrievedItems;
 
   const lonMin = -74.042,
     lonMax = -73.732;
@@ -46,23 +42,52 @@ export const FrontpageHeroMap: React.FC<FrontpageHeroMapProps> = ({
 
       octx.save();
       octx.scale(dpr, dpr);
-      octx.clearRect(0, 0, w, h);
+      octx.fillStyle = '#060a13';
+      octx.fillRect(0, 0, w, h);
 
-      const pad = 10;
+      const grad = octx.createRadialGradient(w * 0.42, h * 0.48, 10, w * 0.48, h * 0.5, w * 0.65);
+      grad.addColorStop(0, 'rgba(14, 165, 233, 0.08)');
+      grad.addColorStop(1, 'rgba(6, 10, 19, 0)');
+      octx.fillStyle = grad;
+      octx.fillRect(0, 0, w, h);
+
+      const pad = 16;
       const spanX = (lonMax - lonMin) * cosLat;
       const spanY = latMax - latMin;
       const scale = Math.min((w - 2 * pad) / spanX, (h - 2 * pad) / spanY);
       const cxLon = 0.5 * (lonMin + lonMax);
       const cyLat = 0.5 * (latMin + latMax);
 
-      // Monochrome architectural graphite stipple for all 14,248 NYC blocks
-      octx.fillStyle = 'rgba(17, 19, 23, 0.30)';
-      for (let i = 0; i < numBlocks; i++) {
+      const rgbCss = som.rgbColors.map(
+        ([r, g, b]) =>
+          `rgba(${Math.round(r * 255)},${Math.round(g * 255)},${Math.round(b * 255)},0.64)`
+      );
+
+      const N = bmus.length;
+      for (let i = 0; i < N; i++) {
         const lon = locations[i * 2];
         const lat = locations[i * 2 + 1];
         const sx = w * 0.5 + (lon - cxLon) * cosLat * scale;
         const sy = h * 0.5 - (lat - cyLat) * scale;
-        octx.fillRect(sx - 0.7, sy - 0.7, 1.4, 1.4);
+        octx.fillStyle = rgbCss[bmus[i]];
+        octx.fillRect(sx - 0.9, sy - 0.9, 1.8, 1.8);
+      }
+
+      octx.font = '700 10px ui-sans-serif, system-ui, sans-serif';
+      octx.fillStyle = 'rgba(148, 163, 184, 0.38)';
+      const project = (lon: number, lat: number): [number, number] => [
+        w * 0.5 + (lon - cxLon) * cosLat * scale,
+        h * 0.5 - (lat - cyLat) * scale,
+      ];
+      const labels: [string, number, number][] = [
+        ['MANHATTAN', -73.98, 40.785],
+        ['BROOKLYN', -73.955, 40.645],
+        ['QUEENS', -73.835, 40.735],
+        ['BRONX', -73.88, 40.845],
+      ];
+      for (const [text, lon, lat] of labels) {
+        const [lx, ly] = project(lon, lat);
+        octx.fillText(text, lx - 24, ly);
       }
 
       octx.restore();
@@ -74,8 +99,8 @@ export const FrontpageHeroMap: React.FC<FrontpageHeroMapProps> = ({
     const renderLoop = (now: number) => {
       frameId = requestAnimationFrame(renderLoop);
       const rect = canvas.getBoundingClientRect();
-      const w = Math.round(rect.width || 240);
-      const h = Math.round(rect.height || 220);
+      const w = Math.round(rect.width || 340);
+      const h = Math.round(rect.height || 520);
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
       if (w !== lastW || h !== lastH) {
@@ -91,67 +116,63 @@ export const FrontpageHeroMap: React.FC<FrontpageHeroMapProps> = ({
       ctx.drawImage(offscreen, 0, 0);
       ctx.scale(dpr, dpr);
 
-      const pad = 10;
+      const pad = 16;
       const spanX = (lonMax - lonMin) * cosLat;
       const spanY = latMax - latMin;
       const scale = Math.min((w - 2 * pad) / spanX, (h - 2 * pad) / spanY);
       const cxLon = 0.5 * (lonMin + lonMax);
       const cyLat = 0.5 * (latMin + latMax);
 
-      const topItems = stateRef.current.retrievedItems.slice(0, 4);
-      const selRank = stateRef.current.activeRankIdx;
-      const pulse = (now % 1800) / 1800;
+      const topItems = itemsRef.current.slice(0, 4);
+      const pulse = (now % 1600) / 1600;
 
-      // Subtle hairline constellation connecting retrieved blocks
       if (topItems.length > 1) {
-        const p0 = topItems[selRank] ?? topItems[0];
-        const x0 = w * 0.5 + (locations[p0.sampleIndex * 2] - cxLon) * cosLat * scale;
-        const y0 = h * 0.5 - (locations[p0.sampleIndex * 2 + 1] - cyLat) * scale;
+        const p0Idx = topItems[0].sampleIndex;
+        const x0 = w * 0.5 + (locations[p0Idx * 2] - cxLon) * cosLat * scale;
+        const y0 = h * 0.5 - (locations[p0Idx * 2 + 1] - cyLat) * scale;
         ctx.beginPath();
-        for (let i = 0; i < topItems.length; i++) {
-          if (i === selRank) continue;
+        for (let i = 1; i < topItems.length; i++) {
           const idx = topItems[i].sampleIndex;
           const xi = w * 0.5 + (locations[idx * 2] - cxLon) * cosLat * scale;
           const yi = h * 0.5 - (locations[idx * 2 + 1] - cyLat) * scale;
           ctx.moveTo(x0, y0);
           ctx.lineTo(xi, yi);
         }
-        ctx.strokeStyle = 'rgba(17, 19, 23, 0.28)';
-        ctx.setLineDash([2, 2]);
-        ctx.lineWidth = 0.9;
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.32)';
+        ctx.setLineDash([3, 3]);
+        ctx.lineWidth = 1.1;
         ctx.stroke();
         ctx.setLineDash([]);
       }
 
-      // Non-overlapping sharp architectural callout badges
       const labelBoxes: { bx: number; by: number; tw: number; label: string }[] = new Array(
         topItems.length
       );
       const occupied: { x0: number; y0: number; x1: number; y1: number }[] = [];
-      ctx.font = '600 9px ui-monospace, SFMono-Regular, monospace';
+      ctx.font = 'bold 10px ui-monospace, SFMono-Regular, monospace';
 
       for (let i = 0; i < topItems.length; i++) {
         const item = topItems[i];
         const idx = item.sampleIndex;
         const sx = w * 0.5 + (locations[idx * 2] - cxLon) * cosLat * scale;
         const sy = h * 0.5 - (locations[idx * 2 + 1] - cyLat) * scale;
-        const label = `#${item.rank} ${item.aoiId}`;
-        const tw = ctx.measureText(label).width + 8;
-        const offsetX = sx + tw + 12 > w ? -tw - 7 : 8;
-        const bx = Math.max(2, Math.min(w - tw - 2, sx + offsetX));
-        let by = Math.max(2, Math.min(h - 17, sy - 7));
+        const label = `#${item.rank} AOI ${item.aoiId}`;
+        const tw = ctx.measureText(label).width + 10;
+        const offsetX = sx + tw + 14 > w ? -tw - 8 : 9;
+        const bx = Math.max(4, Math.min(w - tw - 4, sx + offsetX));
+        let by = Math.max(4, Math.min(h - 24, sy - 8));
 
-        for (const candY of [by, by - 16, by + 16, by - 32, by + 32]) {
-          const cy = Math.max(2, Math.min(h - 17, candY));
+        for (const candY of [by, by - 19, by + 19, by - 38, by + 38]) {
+          const cy = Math.max(4, Math.min(h - 24, candY));
           const hit = occupied.some(
-            (b) => bx < b.x1 + 2 && bx + tw > b.x0 - 2 && cy < b.y1 + 2 && cy + 14 > b.y0 - 2
+            (box) => bx < box.x1 + 3 && bx + tw > box.x0 - 3 && cy < box.y1 + 2 && cy + 16 > box.y0 - 2
           );
           if (!hit) {
             by = cy;
             break;
           }
         }
-        occupied.push({ x0: bx, y0: by, x1: bx + tw, y1: by + 14 });
+        occupied.push({ x0: bx, y0: by, x1: bx + tw, y1: by + 16 });
         labelBoxes[i] = { bx, by, tw, label };
       }
 
@@ -160,45 +181,37 @@ export const FrontpageHeroMap: React.FC<FrontpageHeroMapProps> = ({
         const idx = item.sampleIndex;
         const sx = w * 0.5 + (locations[idx * 2] - cxLon) * cosLat * scale;
         const sy = h * 0.5 - (locations[idx * 2 + 1] - cyLat) * scale;
-        const isActive = i === selRank;
+        const isFirst = i === 0;
 
-        if (isActive) {
-          const ringR = 5 + pulse * 14;
-          ctx.beginPath();
-          ctx.arc(sx, sy, ringR, 0, Math.PI * 2);
-          ctx.strokeStyle = `rgba(17, 19, 23, ${(1 - pulse) * 0.7})`;
-          ctx.lineWidth = 1.2;
-          ctx.stroke();
+        const ringR = (isFirst ? 8 : 5) + pulse * (isFirst ? 20 : 12);
+        ctx.beginPath();
+        ctx.arc(sx, sy, ringR, 0, Math.PI * 2);
+        ctx.strokeStyle = isFirst
+          ? `rgba(16, 185, 129, ${(1 - pulse) * 0.9})`
+          : `rgba(56, 189, 248, ${(1 - pulse) * 0.7})`;
+        ctx.lineWidth = isFirst ? 2.2 : 1.4;
+        ctx.stroke();
 
-          ctx.beginPath();
-          ctx.arc(sx, sy, 4.2, 0, Math.PI * 2);
-          ctx.fillStyle = '#111317';
-          ctx.fill();
-          ctx.lineWidth = 1.3;
-          ctx.strokeStyle = '#FFFFFF';
-          ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(sx, sy, isFirst ? 6.5 : 5, 0, Math.PI * 2);
+        ctx.fillStyle = isFirst ? '#10b981' : '#0ea5e9';
+        ctx.fill();
+        ctx.lineWidth = 1.8;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
 
-          const { bx, by, tw, label } = labelBoxes[i];
-          ctx.fillStyle = '#111317';
-          ctx.fillRect(bx, by, tw, 13.5);
-          ctx.fillStyle = '#FFFFFF';
-          ctx.textBaseline = 'middle';
-          ctx.textAlign = 'left';
-          ctx.fillText(label, bx + 4, by + 7);
-        } else {
-          ctx.beginPath();
-          ctx.arc(sx, sy, 5.2, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(240, 242, 245, 0.94)';
-          ctx.fill();
-          ctx.lineWidth = 1.1;
-          ctx.strokeStyle = '#111317';
-          ctx.stroke();
+        const { bx, by, tw, label } = labelBoxes[i];
+        ctx.fillStyle = isFirst ? 'rgba(6, 78, 59, 0.94)' : 'rgba(15, 23, 42, 0.92)';
+        ctx.strokeStyle = isFirst ? 'rgba(52, 211, 153, 0.85)' : 'rgba(56, 189, 248, 0.65)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, tw, 16, 4);
+        ctx.fill();
+        ctx.stroke();
 
-          ctx.fillStyle = '#111317';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(String(item.rank), sx, sy + 0.5);
-        }
+        ctx.fillStyle = isFirst ? '#a7f3d0' : '#e0f2fe';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, bx + 5, by + 8);
       }
 
       ctx.restore();
@@ -206,7 +219,7 @@ export const FrontpageHeroMap: React.FC<FrontpageHeroMapProps> = ({
 
     frameId = requestAnimationFrame(renderLoop);
     return () => cancelAnimationFrame(frameId);
-  }, [locations, numBlocks]);
+  }, [locations, bmus, som]);
 
   const handleClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
@@ -216,21 +229,22 @@ export const FrontpageHeroMap: React.FC<FrontpageHeroMapProps> = ({
     const my = e.clientY - rect.top;
     const w = rect.width;
     const h = rect.height;
-    const pad = 10;
+    const pad = 16;
     const spanX = (lonMax - lonMin) * cosLat;
     const spanY = latMax - latMin;
     const scale = Math.min((w - 2 * pad) / spanX, (h - 2 * pad) / spanY);
     const cxLon = 0.5 * (lonMin + lonMax);
     const cyLat = 0.5 * (latMin + latMax);
 
-    stateRef.current.retrievedItems.slice(0, 4).forEach((item, rIdx) => {
+    for (const item of itemsRef.current.slice(0, 4)) {
       const idx = item.sampleIndex;
       const sx = w * 0.5 + (locations[idx * 2] - cxLon) * cosLat * scale;
       const sy = h * 0.5 - (locations[idx * 2 + 1] - cyLat) * scale;
-      if (Math.hypot(sx - mx, sy - my) < 15) {
-        onSelectRank(rIdx);
+      if (Math.hypot(sx - mx, sy - my) < 16) {
+        onSelectSample(idx);
+        return;
       }
-    });
+    }
   };
 
   return (
