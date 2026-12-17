@@ -4,7 +4,6 @@
       "index": 0,
       "id": "MaxH",
       "name": "MaxHeight",
-      "nameZh": "最大建筑高度",
       "category": "Height",
       "unit": "m",
       "desc": "Maximum building height within a block.",
@@ -22,7 +21,6 @@
       "index": 1,
       "id": "BCR",
       "name": "BuildingCoverageRatio",
-      "nameZh": "建筑密度 (覆盖率)",
       "category": "SurfaceRatio",
       "unit": "-",
       "desc": "Ratio of total building footprint area to gross block area.",
@@ -40,7 +38,6 @@
       "index": 2,
       "id": "FAR",
       "name": "FloorAreaRatio",
-      "nameZh": "容积率",
       "category": "SurfaceRatio",
       "unit": "-",
       "desc": "Ratio of total building floor area to gross block area.",
@@ -58,7 +55,6 @@
       "index": 3,
       "id": "MinH",
       "name": "MinHeight",
-      "nameZh": "最小建筑高度",
       "category": "Height",
       "unit": "m",
       "desc": "Minimum building height within a block.",
@@ -76,7 +72,6 @@
       "index": 4,
       "id": "AveH",
       "name": "AverageHeight",
-      "nameZh": "平均建筑高度",
       "category": "Height",
       "unit": "m",
       "desc": "Average building height within a block.",
@@ -94,7 +89,6 @@
       "index": 5,
       "id": "SDH",
       "name": "StandardDeviationHeight",
-      "nameZh": "建筑高度标准差",
       "category": "Height",
       "unit": "m",
       "desc": "Standard deviation of building heights within a block.",
@@ -112,7 +106,6 @@
       "index": 6,
       "id": "WAH",
       "name": "WeightedAverageHeight",
-      "nameZh": "面积加权平均高度",
       "category": "Height",
       "unit": "m",
       "desc": "Building height weighted by building footprint area.",
@@ -130,7 +123,6 @@
       "index": 7,
       "id": "CAR",
       "name": "CompleteAspectRatio",
-      "nameZh": "完整宽高面积比",
       "category": "SurfaceRatio",
       "unit": "-",
       "desc": "Building envelope and exposed ground area per unit block area.",
@@ -148,7 +140,6 @@
       "index": 8,
       "id": "GHWR",
       "name": "GlobalHeightWidthRatio",
-      "nameZh": "全局高宽比",
       "category": "BlockContent",
       "unit": "-",
       "desc": "Ratio of mean building height to average Delaunay inter-building distance.",
@@ -166,7 +157,6 @@
       "index": 9,
       "id": "NOB",
       "name": "NumberOfBuildings",
-      "nameZh": "街区建筑数量",
       "category": "BlockContent",
       "unit": "count",
       "desc": "Total number of buildings within a block.",
@@ -184,9 +174,8 @@
       "index": 10,
       "id": "BA",
       "name": "BlockArea",
-      "nameZh": "街区总面积",
       "category": "Block2DShape",
-      "unit": "m²",
+      "unit": "m\u00b2",
       "desc": "Gross area of a block footprint.",
       "mean": 28397.1887247333,
       "std": 41387.40605224514,
@@ -202,7 +191,6 @@
       "index": 11,
       "id": "AS",
       "name": "AverageStoreys",
-      "nameZh": "平均建筑层数",
       "category": "Height",
       "unit": "floors",
       "desc": "Average building storeys within a block.",
@@ -220,7 +208,6 @@
       "index": 12,
       "id": "OSR",
       "name": "OpenSpaceRatio",
-      "nameZh": "开敞空间率",
       "category": "SurfaceRatio",
       "unit": "-",
       "desc": "Proportion of unbuilt open sky area relative to total floor area.",
@@ -238,7 +225,6 @@
       "index": 13,
       "id": "BSF",
       "name": "BlockShapeFactor",
-      "nameZh": "街区形状系数",
       "category": "Block2DShape",
       "unit": "-",
       "desc": "Block area divided by axis-aligned bounding box area.",
@@ -256,7 +242,6 @@
       "index": 14,
       "id": "BSS",
       "name": "BlockSquareness",
-      "nameZh": "街区方正度",
       "category": "Block2DShape",
       "unit": "-",
       "desc": "Block area divided by minimum oriented bounding box area.",
@@ -275,7 +260,6 @@
     {
       "id": "AllBlockMetric",
       "name": "AllBlockMetric (15 UMIs)",
-      "nameZh": "AllBlockMetric 全维度指标集 (15项)",
       "paperSource": "Proposed by this paper (comprehensive 3D block characterisation)",
       "featureIndices": [
         0,
@@ -318,7 +302,6 @@
     {
       "id": "OneBMC",
       "name": "OneBMC (4 UMIs)",
-      "nameZh": "OneBMC 精简代表指标集 (4项)",
       "paperSource": "Proposed by this paper (one block metric per characteristic type)",
       "featureIndices": [
         1,
@@ -339,7 +322,6 @@
     {
       "id": "Spacemate",
       "name": "Spacemate (4 UMIs)",
-      "nameZh": "Spacemate 密度指标集 (4项)",
       "paperSource": "Berghauser Pont & Haupt (2005, 2021)",
       "featureIndices": [
         11,
@@ -360,7 +342,6 @@
     {
       "id": "BlockShape",
       "name": "BlockShape (4 UMIs)",
-      "nameZh": "BlockShape 二维形状指标集 (4项)",
       "paperSource": "Xu & Li (2019)",
       "featureIndices": [
         10,
@@ -641,7 +622,6 @@
       "caseNum": 1,
       "mmaIndex1Based": 12057,
       "title": "Case 1: Low-density courtyard/perimeter block",
-      "titleZh": "案例 1：内院围合式低密度街区",
       "desc": "Low-density block with inner public space and consistent low-rise plot spacing.",
       "sampleIndex": 12056,
       "aoiId": 12265
@@ -650,7 +630,6 @@
       "caseNum": 2,
       "mmaIndex1Based": 687,
       "title": "Case 2: Perforated bar-shaped linear block",
-      "titleZh": "案例 2：带韵律天井的条状线性街区",
       "desc": "Perforated bar-shaped linear block with minimal height variations and rhythmic voids.",
       "sampleIndex": 686,
       "aoiId": 702
@@ -659,7 +638,6 @@
       "caseNum": 3,
       "mmaIndex1Based": 32,
       "title": "Case 3: Medium-density compact varied-height block",
-      "titleZh": "案例 3：紧凑且高度富于变化的中密度街区",
       "desc": "Medium-density block with compact buildings and significant height variations.",
       "sampleIndex": 31,
       "aoiId": 31
@@ -668,7 +646,6 @@
       "caseNum": 4,
       "mmaIndex1Based": 2041,
       "title": "Case 4: Low-density fragmented linear block",
-      "titleZh": "案例 4：线性碎片化低密度街区",
       "desc": "Low-density block with a linear shape, fragmented pattern, and consistent heights.",
       "sampleIndex": 2040,
       "aoiId": 2077
@@ -677,7 +654,6 @@
       "caseNum": 5,
       "mmaIndex1Based": 4451,
       "title": "Case 5: Dispersed cross-shaped towers block",
-      "titleZh": "案例 5：十字形建筑离散排布街区",
       "desc": "Low-density block with dispersed cross-shaped buildings and generous open spaces.",
       "sampleIndex": 4450,
       "aoiId": 4511
@@ -686,7 +662,6 @@
       "caseNum": 6,
       "mmaIndex1Based": 3292,
       "title": "Case 6: Multi-plot superblock",
-      "titleZh": "案例 6：多子地块复合超级街区",
       "desc": "Superblock consisting of multiple mini-blocks with minimal height variations.",
       "sampleIndex": 3291,
       "aoiId": 3338
@@ -695,7 +670,6 @@
       "caseNum": 7,
       "mmaIndex1Based": 505,
       "title": "Case 7: High-density vertical tower block",
-      "titleZh": "案例 7：高密度高层垂直紧凑街区",
       "desc": "High-density vertical block with compact tall buildings and varying heights.",
       "sampleIndex": 504,
       "aoiId": 513
@@ -704,7 +678,6 @@
       "caseNum": 8,
       "mmaIndex1Based": 9691,
       "title": "Case 8: Irregular scattered open-space block",
-      "titleZh": "案例 8：不规则离散排布低密度街区",
       "desc": "Low-density block with inner space and irregularly oriented scattered buildings.",
       "sampleIndex": 9690,
       "aoiId": 9797
@@ -713,7 +686,6 @@
       "caseNum": 9,
       "mmaIndex1Based": 2889,
       "title": "Case 9: Triangular moderate-density block",
-      "titleZh": "案例 9：三角形边界中密度街区",
       "desc": "Moderate-density block with triangular site boundary and subtle height variations.",
       "sampleIndex": 2888,
       "aoiId": 2934

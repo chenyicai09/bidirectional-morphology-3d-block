@@ -7,11 +7,9 @@ interface CorrelationMatrixModalProps {
   onClose: () => void;
   indicators: IndicatorMeta[];
   pcc: number[][];
-  lang: 'en' | 'zh';
 }
 
 function corrCellBg(r: number): string {
-  // Viridis-like -1..1 mapping matching Paper Fig. 5
   const t = (r + 1) * 0.5;
   if (t < 0.5) {
     const u = t * 2;
@@ -26,7 +24,6 @@ export const CorrelationMatrixModal: React.FC<CorrelationMatrixModalProps> = ({
   onClose,
   indicators,
   pcc,
-  lang,
 }) => {
   if (!open) return null;
 
@@ -36,14 +33,10 @@ export const CorrelationMatrixModal: React.FC<CorrelationMatrixModalProps> = ({
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 className="text-lg font-bold text-white">
-              {lang === 'en'
-                ? '15 Urban Morphological Indicators (Table 1) & Pearson Correlation Heatmap (Fig. 5)'
-                : '15 项三维街区形态指标定义 (论文 Table 1) 与 Pearson 相关性矩阵 (Fig. 5)'}
+              15 Urban Morphological Indicators (Table 1) &amp; Pearson Correlation Heatmap (Fig. 5)
             </h2>
             <p className="text-xs text-slate-400 mt-1">
-              {lang === 'en'
-                ? 'Computed across N = 14,248 3D city blocks in New York City spanning Height, SurfaceRatio, BlockContent, and Block2DShape.'
-                : '基于纽约市 14,248 个三维街区样本计算，涵盖高度 (Height)、表面率 (SurfaceRatio)、街区内容 (BlockContent) 与二维形状 (Block2DShape) 四大维度。'}
+              Computed across N = 14,248 3D city blocks in New York City spanning Height, SurfaceRatio, BlockContent, and Block2DShape.
             </p>
           </div>
           <button
@@ -55,7 +48,6 @@ export const CorrelationMatrixModal: React.FC<CorrelationMatrixModalProps> = ({
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* 15x15 Heatmap */}
           <div className="lg:col-span-7 overflow-x-auto">
             <table className="border-collapse text-[10px] font-mono mx-auto">
               <thead>
@@ -92,7 +84,6 @@ export const CorrelationMatrixModal: React.FC<CorrelationMatrixModalProps> = ({
             </table>
           </div>
 
-          {/* Indicator Definitions Table */}
           <div className="lg:col-span-5 max-h-[430px] overflow-y-auto pr-1 space-y-1.5">
             {indicators.map((ind) => (
               <div
@@ -101,10 +92,7 @@ export const CorrelationMatrixModal: React.FC<CorrelationMatrixModalProps> = ({
               >
                 <div className="flex items-center justify-between">
                   <span className="font-semibold text-sky-300">
-                    {ind.id}{' '}
-                    <span className="text-slate-300 font-normal">
-                      ({lang === 'en' ? ind.name : ind.nameZh})
-                    </span>
+                    {ind.id} <span className="text-slate-300 font-normal">({ind.name})</span>
                   </span>
                   <span className="px-1.5 py-0.5 text-[10px] rounded bg-slate-800 text-slate-300">
                     {ind.category}

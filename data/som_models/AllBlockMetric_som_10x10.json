@@ -1,7 +1,6 @@
 {
   "id": "AllBlockMetric",
   "name": "AllBlockMetric (15 UMIs)",
-  "nameZh": "AllBlockMetric \u5168\u7ef4\u5ea6\u6307\u6807\u96c6 (15\u9879)",
   "paperSource": "Proposed by this paper (comprehensive 3D block characterisation)",
   "gridWidth": 10,
   "gridHeight": 10,

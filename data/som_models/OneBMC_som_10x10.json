@@ -1,7 +1,6 @@
 {
   "id": "OneBMC",
   "name": "OneBMC (4 UMIs)",
-  "nameZh": "OneBMC \u7cbe\u7b80\u4ee3\u8868\u6307\u6807\u96c6 (4\u9879)",
   "paperSource": "Proposed by this paper (one block metric per characteristic type)",
   "gridWidth": 10,
   "gridHeight": 10,

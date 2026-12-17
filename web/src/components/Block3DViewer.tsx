@@ -9,7 +9,6 @@ import type { BlockGeometryData } from '../types';
 interface Block3DViewerProps {
   sampleIndex: number;
   metrics15d?: number[];
-  lang: 'en' | 'zh';
   titleBadge?: string;
 }
 
@@ -32,7 +31,6 @@ function buildExtrudedBlockGroup(
 ): THREE.Group {
   const group = new THREE.Group();
 
-  // Note: Three.js Y is vertical up, so map physical (x_east, y_north, z_height) -> (x, z_height, -y_north)
   // 1. Ground AOI Block Plate
   for (const ring of block.aoiRings) {
     if (ring.length < 3) continue;
@@ -62,7 +60,6 @@ function buildExtrudedBlockGroup(
     gMesh.receiveShadow = true;
     group.add(gMesh);
 
-    // Block footprint outline loop
     const linePts = ring.map(([x, y]) => new THREE.Vector3(x, 0.25, -y));
     linePts.push(linePts[0].clone());
     const lGeo = new THREE.BufferGeometry().setFromPoints(linePts);
@@ -70,7 +67,7 @@ function buildExtrudedBlockGroup(
     group.add(new THREE.Line(lGeo, lMat));
   }
 
-  // 2. Combined Buildings Mesh (with vertex colors for zero draw-call overhead!)
+  // 2. Combined Buildings Mesh
   const positions: number[] = [];
   const colors: number[] = [];
   const edgePositions: number[] = [];
@@ -115,7 +112,6 @@ function buildExtrudedBlockGroup(
       const p0 = allPts[tris[t]];
       const p1 = allPts[tris[t + 1]];
       const p2 = allPts[tris[t + 2]];
-      // Ensure upward normal (+Y)
       const ux = p1[0] - p0[0],
         uz = -p1[1] - -p0[1];
       const vx = p2[0] - p0[0],
@@ -128,10 +124,8 @@ function buildExtrudedBlockGroup(
       }
     }
 
-    // Side walls + crisp architectural roof & vertical edges
     for (const ring of b.rings) {
       const n = ring.length;
-      // Signed area in (x, y) to orient outward wall normals consistently
       let sArea = 0;
       for (let i = 0; i < n; i++) {
         const [x0, y0] = ring[i];
@@ -154,11 +148,8 @@ function buildExtrudedBlockGroup(
           pushTri(x0, 0, z0, x0, h, z0, x1, h, z1, rgb);
         }
 
-        // Roof edge
         edgePositions.push(x0, h + 0.05, z0, x1, h + 0.05, z1);
-        // Base edge
         edgePositions.push(x0, 0.1, z0, x1, 0.1, z1);
-        // Vertical corner edge
         edgePositions.push(x0, 0.1, z0, x0, h + 0.05, z0);
       }
     }
@@ -199,7 +190,6 @@ function buildExtrudedBlockGroup(
 export const Block3DViewer: React.FC<Block3DViewerProps> = ({
   sampleIndex,
   metrics15d,
-  lang,
   titleBadge,
 }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
@@ -228,7 +218,6 @@ export const Block3DViewer: React.FC<Block3DViewerProps> = ({
     });
   }, [sampleIndex]);
 
-  // Initialize Three.js WebGL Viewport once
   useEffect(() => {
     const container = mountRef.current;
     if (!container) return;
@@ -316,7 +305,6 @@ export const Block3DViewer: React.FC<Block3DViewerProps> = ({
     }
   }, [autoRotate]);
 
-  // Rebuild 3D block mesh when block or colorMode changes
   useEffect(() => {
     const ctx = sceneRef.current;
     if (!ctx || !block) return;
@@ -329,7 +317,6 @@ export const Block3DViewer: React.FC<Block3DViewerProps> = ({
     const meshGroup = buildExtrudedBlockGroup(block, colorMode);
     ctx.modelRoot.add(meshGroup);
 
-    // Frame camera nicely to block radius
     const r = Math.max(block.radiusMeters * 1.65, block.maxHeightMeters * 1.4, 85);
     ctx.camera.position.set(r * 0.92, r * 0.78, r * 0.92);
     ctx.controls.target.set(0, Math.min(block.maxHeightMeters * 0.25, 25), 0);
@@ -347,7 +334,6 @@ export const Block3DViewer: React.FC<Block3DViewerProps> = ({
 
   return (
     <div className="relative w-full h-full min-h-[300px] rounded-xl overflow-hidden border border-slate-800 bg-[#090d16] flex flex-col">
-      {/* Top Floating HUD */}
       <div className="absolute top-2.5 left-3 right-3 z-10 flex items-start justify-between gap-2 pointer-events-none">
         <div className="bg-slate-900/85 backdrop-blur-md border border-slate-700/70 rounded-lg px-3 py-1.5 pointer-events-auto shadow-lg">
           <div className="flex items-center gap-2">
@@ -359,15 +345,11 @@ export const Block3DViewer: React.FC<Block3DViewerProps> = ({
             <span className="text-xs font-semibold text-slate-100">
               AOI #{block ? block.aoiId : '...'}
             </span>
-            <span className="text-[11px] text-slate-400">
-              ({lang === 'en' ? 'Sample' : '样本'} #{sampleIndex})
-            </span>
+            <span className="text-[11px] text-slate-400">(Sample #{sampleIndex})</span>
           </div>
           {block && (
             <div className="text-[11px] text-slate-400 mt-0.5 flex flex-wrap gap-x-3">
-              <span>
-                {block.buildings.length} {lang === 'en' ? 'bldgs' : '栋建筑'}
-              </span>
+              <span>{block.buildings.length} bldgs</span>
               {metrics15d && (
                 <>
                   <span>FAR {metrics15d[2].toFixed(2)}</span>
@@ -382,18 +364,17 @@ export const Block3DViewer: React.FC<Block3DViewerProps> = ({
           )}
         </div>
 
-        {/* Interactive 3D Controls */}
         <div className="flex items-center gap-1.5 pointer-events-auto">
           <button
             onClick={() => setColorMode((m) => (m === 'height' ? 'studio' : 'height'))}
-            title={lang === 'en' ? 'Toggle Studio White / Height Color' : '切换白模 / 高度设色'}
+            title="Toggle Studio White / Height Color"
             className="p-1.5 rounded-lg bg-slate-900/85 hover:bg-slate-800 border border-slate-700/70 text-slate-300 hover:text-white transition cursor-pointer"
           >
             <Palette className="w-3.5 h-3.5" />
           </button>
           <button
             onClick={() => setAutoRotate((r) => !r)}
-            title={lang === 'en' ? 'Toggle Auto-Orbit' : '自动旋转'}
+            title="Toggle Auto-Orbit"
             className={`p-1.5 rounded-lg border transition cursor-pointer ${
               autoRotate
                 ? 'bg-sky-500/20 border-sky-500/50 text-sky-300'
@@ -404,7 +385,7 @@ export const Block3DViewer: React.FC<Block3DViewerProps> = ({
           </button>
           <button
             onClick={resetCamera}
-            title={lang === 'en' ? 'Reset View' : '重置视角'}
+            title="Reset View"
             className="p-1.5 rounded-lg bg-slate-900/85 hover:bg-slate-800 border border-slate-700/70 text-slate-300 hover:text-white transition cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -412,7 +393,7 @@ export const Block3DViewer: React.FC<Block3DViewerProps> = ({
           {block && (
             <button
               onClick={() => triggerObjDownload(block)}
-              title={lang === 'en' ? 'Download 3D .OBJ Model' : '导出三维 .OBJ 模型'}
+              title="Download 3D .OBJ Model"
               className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-medium transition cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
@@ -422,14 +403,12 @@ export const Block3DViewer: React.FC<Block3DViewerProps> = ({
         </div>
       </div>
 
-      {/* Three.js Canvas Mount */}
       <div ref={mountRef} className="w-full flex-1 min-h-[280px] cursor-grab active:cursor-grabbing" />
 
-      {/* Bottom Height Legend */}
       {colorMode === 'height' && (
         <div className="absolute bottom-2.5 left-3 z-10 flex items-center gap-2 bg-slate-900/80 backdrop-blur px-2.5 py-1 rounded-md border border-slate-800 text-[10px] text-slate-300 pointer-events-none">
           <Layers className="w-3 h-3 text-sky-400" />
-          <span>{lang === 'en' ? 'Height:' : '建筑高度:'}</span>
+          <span>Height:</span>
           <span className="inline-flex items-center gap-1">
             <span className="w-2 h-2 rounded-full bg-sky-400" /> &lt;15m
           </span>

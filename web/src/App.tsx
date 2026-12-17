@@ -6,7 +6,6 @@ import {
   Columns4,
   Dices,
   ExternalLink,
-  Languages,
   Search,
   Sliders,
   Table2,
@@ -34,14 +33,13 @@ export const App: React.FC = () => {
   const [loadingMsg, setLoadingMsg] = useState<string>('Loading NYC 14,248 3D Blocks & SOM Models...');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const [lang, setLang] = useState<'en' | 'zh'>('en');
   const [metricSetId, setMetricSetId] = useState<MetricSetId>('AllBlockMetric');
   const [queryMode, setQueryMode] = useState<'block' | 'sliders'>('block');
   const [retrievalMethod, setRetrievalMethod] = useState<RetrievalMethod>('somEncoding');
   const [compareAllSets, setCompareAllSets] = useState<boolean>(false);
   const [showCorrModal, setShowCorrModal] = useState<boolean>(false);
 
-  // Default to auto-cycling Paper Benchmark Cases 1–9 until the user selects a specific case/block
+  // Default to auto-cycling Paper Benchmark Cases 1–9 every 2.2s until the user selects a case/block
   const [isAutoCarousel, setIsAutoCarousel] = useState<boolean>(true);
   const [carouselIdx, setCarouselIdx] = useState<number>(0);
   const [targetSampleIndex, setTargetSampleIndex] = useState<number>(12056);
@@ -49,7 +47,6 @@ export const App: React.FC = () => {
   const [customMetrics, setCustomMetrics] = useState<number[]>(new Array(15).fill(0));
   const [aoiSearchInput, setAoiSearchInput] = useState<string>('');
 
-  // Bootstrap metadata, 15D binary metrics, NYC coordinates, and SOM 3D previews
   useEffect(() => {
     let cancelled = false;
     async function boot() {
@@ -92,7 +89,6 @@ export const App: React.FC = () => {
     };
   }, []);
 
-  // Auto-cycle through the 9 benchmark cases by default until the user clicks/selects one
   useEffect(() => {
     if (!engine || !isAutoCarousel) return;
     const cases = engine.meta.benchmarkCases;
@@ -141,7 +137,6 @@ export const App: React.FC = () => {
     setIsAutoCarousel(true);
   };
 
-  // Compute primary retrieval for active metric set
   const activeRetrieval: RetrievalResponse | null = useMemo(() => {
     if (!engine) return null;
     if (queryMode === 'block') {
@@ -150,7 +145,6 @@ export const App: React.FC = () => {
     return engine.retrieveByCustomMetrics(customMetrics, metricSetId, retrievalMethod, 8);
   }, [engine, queryMode, targetSampleIndex, customMetrics, metricSetId, retrievalMethod]);
 
-  // Compute 4-set comparison retrievals when compareAllSets is enabled (Paper Figs. 10-13)
   const allSetsRetrievals = useMemo(() => {
     if (!engine || !compareAllSets) return null;
     return METRIC_SET_ORDER.map((mId) =>
@@ -160,7 +154,6 @@ export const App: React.FC = () => {
     );
   }, [engine, compareAllSets, queryMode, targetSampleIndex, customMetrics, retrievalMethod]);
 
-  // Preload 3D block shards for retrieved items seamlessly
   useEffect(() => {
     if (!activeRetrieval) return;
     const toLoad = [
@@ -234,9 +227,7 @@ export const App: React.FC = () => {
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <h1 className="text-sm sm:text-base font-bold tracking-tight text-white">
-                  {lang === 'en'
-                    ? 'Bi-Directional Mapping of Morphology Metrics & 3D City Blocks'
-                    : '城市形态指标与三维街区模型的双向映射及 SOM 检索系统'}
+                  Bi-Directional Mapping of Morphology Metrics &amp; 3D City Blocks
                 </h1>
                 <a
                   href="https://doi.org/10.1016/j.scs.2025.106441"
@@ -250,16 +241,13 @@ export const App: React.FC = () => {
                 </a>
               </div>
               <p className="text-[11px] text-slate-400">
-                {lang === 'en'
-                  ? 'Interactive SOM Topology Clustering, 100D SOMEncoding & Real-Time 3D Case Retrieval across 14,248 NYC City Blocks'
-                  : '基于 14,248 个纽约市三维街区的自组织映射 (SOM) 聚类、100 维上下文重编码与实时三维模型生成式检索'}
+                Interactive SOM Topology Clustering, 100D SOMEncoding &amp; Real-Time 3D Case Retrieval across 14,248 NYC City Blocks
               </p>
             </div>
           </div>
 
           {/* Right Global Actions */}
           <div className="flex flex-wrap items-center gap-2">
-            {/* 4 Metric Sets Selector */}
             <div className="inline-flex rounded-xl bg-slate-900 p-1 border border-slate-800">
               {METRIC_SET_ORDER.map((mId) => {
                 const sm = meta.somModels[mId];
@@ -292,9 +280,7 @@ export const App: React.FC = () => {
               }`}
             >
               <Columns4 className="w-3.5 h-3.5" />
-              <span>
-                {lang === 'en' ? 'Compare 4 Sets (Figs. 10–13)' : '4组指标集同屏对比'}
-              </span>
+              <span>Compare 4 Sets (Figs. 10–13)</span>
             </button>
 
             <button
@@ -302,25 +288,16 @@ export const App: React.FC = () => {
               className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white transition cursor-pointer"
             >
               <Table2 className="w-3.5 h-3.5 text-sky-400" />
-              <span>{lang === 'en' ? '15 UMIs & PCC' : '15项指标与相关性'}</span>
-            </button>
-
-            <button
-              onClick={() => setLang((l) => (l === 'en' ? 'zh' : 'en'))}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-200 transition cursor-pointer"
-            >
-              <Languages className="w-3.5 h-3.5 text-sky-400" />
-              <span>{lang === 'en' ? '中文' : 'EN'}</span>
+              <span>15 UMIs &amp; PCC</span>
             </button>
           </div>
         </div>
       </header>
 
-      {/* Sub-bar: Bi-Directional Input Selector (Paper Cases 1-9 / Search / Metric-to-Form Sliders) */}
+      {/* Sub-bar: Bi-Directional Input Selector */}
       <div className="bg-slate-900/45 border-b border-slate-800/80 px-4 lg:px-6 py-2.5">
         <div className="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            {/* Mode Switch */}
             <div className="inline-flex rounded-lg bg-slate-950 p-0.5 border border-slate-800 text-xs">
               <button
                 onClick={() => setQueryMode('block')}
@@ -331,9 +308,7 @@ export const App: React.FC = () => {
                 }`}
               >
                 <ArrowRightLeft className="w-3.5 h-3.5" />
-                <span>
-                  {lang === 'en' ? 'Case Retrieval (3D Block → Form)' : '案例双向检索 (选三维街区)'}
-                </span>
+                <span>Case Retrieval (3D Block → Form)</span>
               </button>
               <button
                 onClick={() => {
@@ -350,19 +325,12 @@ export const App: React.FC = () => {
                 }`}
               >
                 <Sliders className="w-3.5 h-3.5" />
-                <span>
-                  {lang === 'en'
-                    ? 'Metric-to-Form Synthesis (Sliders → Form)'
-                    : '指标生形检索 (调节目标指标滑块)'}
-                </span>
+                <span>Metric-to-Form Synthesis (Sliders → Form)</span>
               </button>
             </div>
 
-            {/* Paper Benchmark Cases 1-9 Quick Pills */}
             <div className="flex items-center gap-1 flex-wrap">
-              <span className="text-[11px] text-slate-400 ml-1 mr-0.5">
-                {lang === 'en' ? 'Paper Fig. 9 Cases:' : '论文典型案例:'}
-              </span>
+              <span className="text-[11px] text-slate-400 ml-1 mr-0.5">Paper Fig. 9 Cases:</span>
               {meta.benchmarkCases.map((bc) => {
                 const isCurrent =
                   queryMode === 'block' && targetSampleIndex === bc.sampleIndex;
@@ -370,7 +338,7 @@ export const App: React.FC = () => {
                   <button
                     key={bc.caseNum}
                     onClick={() => selectTargetBlock(bc.sampleIndex)}
-                    title={`${lang === 'en' ? bc.title : bc.titleZh}\n${bc.desc}`}
+                    title={`${bc.title}\n${bc.desc}`}
                     className={`px-2 py-0.5 rounded text-xs font-medium border transition cursor-pointer ${
                       isCurrent
                         ? isAutoCarousel
@@ -386,21 +354,20 @@ export const App: React.FC = () => {
               {!isAutoCarousel ? (
                 <button
                   onClick={resumeAutoCarousel}
-                  title={lang === 'en' ? 'Resume 9-Case Auto Showcase' : '恢复 9 个典型案例自动轮流展示'}
+                  title="Resume 9-Case Auto Showcase"
                   className="ml-1 inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] bg-slate-900 hover:bg-slate-800 border border-slate-700 text-sky-300 transition cursor-pointer"
                 >
                   <Play className="w-2.5 h-2.5 fill-current" />
-                  <span>{lang === 'en' ? 'Auto 9 Cases' : '轮播9案例'}</span>
+                  <span>Auto 9 Cases</span>
                 </button>
               ) : (
                 <span className="ml-1 px-2 py-0.5 rounded text-[10px] bg-sky-500/15 border border-sky-500/30 text-sky-300">
-                  {lang === 'en' ? 'Auto-cycling 1–9 (click any to lock)' : '正在轮播案例 1–9（点选任意锁定）'}
+                  Auto-cycling 1–9 (click any to lock)
                 </span>
               )}
             </div>
           </div>
 
-          {/* Search AOI / Random Block */}
           <div className="flex items-center gap-2">
             <form onSubmit={handleSearchAoi} className="relative flex items-center">
               <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5" />
@@ -408,7 +375,7 @@ export const App: React.FC = () => {
                 type="text"
                 value={aoiSearchInput}
                 onChange={(e) => setAoiSearchInput(e.target.value)}
-                placeholder={lang === 'en' ? 'Jump AOI # (0–14503)' : '搜索街区 AOI 编号'}
+                placeholder="Jump AOI # (0–14503)"
                 className="pl-8 pr-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-200 placeholder:text-slate-500 w-44 focus:outline-none focus:border-sky-500"
               />
             </form>
@@ -417,10 +384,10 @@ export const App: React.FC = () => {
                 selectTargetBlock(Math.floor(Math.random() * meta.numBlocks))
               }
               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs text-slate-300 hover:text-white transition cursor-pointer"
-              title={lang === 'en' ? 'Pick a Random NYC Block' : '随机抽取一个纽约街区'}
+              title="Pick a Random NYC Block"
             >
               <Dices className="w-3.5 h-3.5 text-sky-400" />
-              <span>{lang === 'en' ? 'Random' : '随机街区'}</span>
+              <span>Random</span>
             </button>
           </div>
         </div>
@@ -428,29 +395,22 @@ export const App: React.FC = () => {
 
       {/* Main Content Container */}
       <main className="max-w-[1600px] w-full mx-auto px-4 lg:px-6 py-5 space-y-5 flex-1">
-        {/* Optional Metric-to-Form Sliders Drawer when queryMode === 'sliders' */}
         {queryMode === 'sliders' && (
           <section className="rounded-xl border border-emerald-500/30 bg-emerald-950/10 p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="text-xs font-semibold uppercase tracking-wider text-emerald-300">
-                  {lang === 'en'
-                    ? `Interactive Metric-to-Form Target Designer (Active SOM: ${metricSetId})`
-                    : `交互式“指标 → 三维形态”目标参数设计器 (当前激活 SOM: ${metricSetId})`}
+                  Interactive Metric-to-Form Target Designer (Active SOM: {metricSetId})
                 </h2>
                 <p className="text-xs text-slate-400">
-                  {lang === 'en'
-                    ? 'Adjust target morphology metrics below. Highlighted sliders feed into the active SOM model to retrieve matching real-world 3D urban forms in real time.'
-                    : '拖动下方城市形态指标滑块，高亮项将实时输入当前激活的 SOM 网络并生成 100 维上下文编码，毫秒级检索最匹配的三维城市街区。'}
+                  Adjust target morphology metrics below. Highlighted sliders feed into the active SOM model to retrieve matching real-world 3D urban forms in real time.
                 </p>
               </div>
               <button
                 onClick={() => setCustomMetrics(engine.getBlockMetrics(targetSampleIndex))}
                 className="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs text-slate-300 cursor-pointer"
               >
-                {lang === 'en'
-                  ? `Reset to AOI #${meta.aoiIds[targetSampleIndex]}`
-                  : `重置为街区 #${meta.aoiIds[targetSampleIndex]} 参数`}
+                Reset to AOI #{meta.aoiIds[targetSampleIndex]}
               </button>
             </div>
 
@@ -477,10 +437,7 @@ export const App: React.FC = () => {
                   >
                     <div className="flex items-center justify-between text-xs mb-1">
                       <span className="font-semibold text-slate-200" title={ind.desc}>
-                        {ind.id}{' '}
-                        <span className="text-[10px] font-normal text-slate-400">
-                          {lang === 'en' ? '' : ind.nameZh}
-                        </span>
+                        {ind.id}
                       </span>
                       <span className="font-mono text-emerald-300 font-semibold">
                         {ind.id === 'BA' || ind.id === 'NOB'
@@ -499,7 +456,6 @@ export const App: React.FC = () => {
                         const next = [...customMetrics];
                         next[ind.index] = parseFloat(e.target.value);
                         setCustomMetrics(next);
-                        // Automatically preview #1 matched block in 3D Studio!
                         const topRes = engine.retrieveByCustomMetrics(
                           next,
                           metricSetId,
@@ -521,15 +477,11 @@ export const App: React.FC = () => {
 
         {/* Top Split: Left Interactive 3D Studio & Metrics | Right 10x10 SOM Topology Explorer */}
         <section className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
-          {/* Left 5 Cols: Active 3D Studio + 15 UMI Readout */}
           <div className="xl:col-span-5 flex flex-col gap-3">
-            {/* Benchmark Prototype Banner if active */}
             {activeCase && (
               <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 flex items-start justify-between gap-2">
                 <div>
-                  <div className="text-xs font-semibold text-rose-200">
-                    {lang === 'en' ? activeCase.title : activeCase.titleZh}
-                  </div>
+                  <div className="text-xs font-semibold text-rose-200">{activeCase.title}</div>
                   <div className="text-[11px] text-slate-300 mt-0.5">{activeCase.desc}</div>
                 </div>
                 {inspectedSampleIndex !== targetSampleIndex && (
@@ -537,7 +489,7 @@ export const App: React.FC = () => {
                     onClick={() => inspectBlock(targetSampleIndex)}
                     className="shrink-0 px-2 py-1 rounded bg-rose-500/25 border border-rose-400/50 text-[11px] text-rose-200 hover:bg-rose-500/40 cursor-pointer"
                   >
-                    {lang === 'en' ? 'View Target 3D' : '查看目标3D'}
+                    View Target 3D
                   </button>
                 )}
               </div>
@@ -547,35 +499,23 @@ export const App: React.FC = () => {
               <Block3DViewer
                 sampleIndex={inspectedSampleIndex}
                 metrics15d={inspectedMetrics}
-                lang={lang}
                 titleBadge={
                   isAutoCarousel && activeCase
-                    ? lang === 'en'
-                      ? `AUTO SHOWCASE · CASE ${activeCase.caseNum}/9`
-                      : `9案例轮流展示 · 案例 ${activeCase.caseNum}/9`
+                    ? `AUTO SHOWCASE · CASE ${activeCase.caseNum}/9`
                     : queryMode === 'block' && inspectedSampleIndex === targetSampleIndex
-                      ? lang === 'en'
-                        ? 'TARGET BLOCK'
-                        : '当前检索目标'
-                      : lang === 'en'
-                        ? 'INSPECTING RETRIEVED'
-                        : '检视检索结果'
+                      ? 'TARGET BLOCK'
+                      : 'INSPECTING RETRIEVED'
                 }
               />
             </div>
 
-            {/* 15 Morphological Indicators Compact Card */}
             <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-3">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-semibold text-slate-200">
-                  {lang === 'en'
-                    ? `15 Morphology Metrics — AOI #${meta.aoiIds[inspectedSampleIndex]}`
-                    : `15 项三维城市形态指标 — 街区 AOI #${meta.aoiIds[inspectedSampleIndex]}`}
+                  15 Morphology Metrics — AOI #{meta.aoiIds[inspectedSampleIndex]}
                 </span>
                 <span className="text-[10px] text-sky-400">
-                  {lang === 'en'
-                    ? `Highlighted = active in ${metricSetId}`
-                    : `蓝色高亮 = 参与当前 ${metricSetId} 编码`}
+                  Highlighted = active in {metricSetId}
                 </span>
               </div>
               <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
@@ -587,7 +527,7 @@ export const App: React.FC = () => {
                   return (
                     <div
                       key={ind.id}
-                      title={`${ind.name} (${ind.nameZh}): ${ind.desc}`}
+                      title={`${ind.name}: ${ind.desc}`}
                       className={`px-2 py-1.5 rounded-lg border text-[11px] ${
                         active
                           ? 'bg-sky-500/10 border-sky-500/35 text-slate-100'
@@ -607,7 +547,7 @@ export const App: React.FC = () => {
                       </div>
                       {showDiff && (
                         <div className="text-[9px] font-mono text-slate-500">
-                          {lang === 'en' ? 'Tgt:' : '目标:'}{' '}
+                          Tgt:{' '}
                           {ind.id === 'BA' || ind.id === 'NOB'
                             ? Math.round(tVal).toLocaleString()
                             : tVal.toFixed(2)}
@@ -620,7 +560,6 @@ export const App: React.FC = () => {
             </div>
           </div>
 
-          {/* Right 7 Cols: 10x10 SOM Topology Grid Explorer */}
           <div className="xl:col-span-7">
             <SomGridExplorer
               som={activeSom}
@@ -632,12 +571,11 @@ export const App: React.FC = () => {
               selectedSampleIndex={targetSampleIndex}
               onSelectSample={selectTargetBlock}
               onUserInteract={() => setIsAutoCarousel(false)}
-              lang={lang}
             />
           </div>
         </section>
 
-        {/* Middle Section: Step 3 Context-Based SOMEncoding Visualizer (Paper Fig. 8) */}
+        {/* Middle Section: Step 3 Context-Based SOMEncoding Visualizer */}
         <SomEncodingVisualizer
           featureIds={activeSom.featureIds}
           normalizedVector={activeRetrieval.normalizedVector}
@@ -646,38 +584,29 @@ export const App: React.FC = () => {
           topNeurons={activeRetrieval.topNeurons}
           topRetrieved={activeRetrieval.items}
           onSelectSample={(sIdx) => inspectBlock(sIdx)}
-          lang={lang}
         />
 
         {/* Bottom Split: Left Retrieved 3D Urban Forms Gallery | Right NYC Spatial Map */}
         <section className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-          {/* Left 8 Cols: Retrieved 3D Models (Single Set OR 4-Metric-Set Comparison Figs. 10-13) */}
           <div className="xl:col-span-8 rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="text-sm font-semibold text-white">
                   {compareAllSets
-                    ? lang === 'en'
-                      ? 'Step 4: Comparative 3D Retrieval Across All 4 Morphology Metric Sets (Paper Figs. 10–13)'
-                      : '步骤 4：四组城市形态指标集的三维街区检索对比评估 (对应论文 Figs. 10–13)'
-                    : lang === 'en'
-                      ? `Step 4: Top Similar 3D City Blocks Retrieved via ${metricSetId}`
-                      : `步骤 4：基于 ${metricSetId} 检索生成的相似三维城市街区模型`}
+                    ? 'Step 4: Comparative 3D Retrieval Across All 4 Morphology Metric Sets (Paper Figs. 10–13)'
+                    : `Step 4: Top Similar 3D City Blocks Retrieved via ${metricSetId}`}
                 </h2>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  {lang === 'en'
-                    ? 'Ranked by Euclidean distance in 100D SOMEncoding space (smaller distance = higher morphological similarity).'
-                    : '按 100 维 SOMEncoding 向量的欧氏距离升序排列（距离越小代表三维空间形态越相似，同时保持真实街区多样性）。'}
+                  Ranked by Euclidean distance in 100D SOMEncoding space (smaller distance = higher morphological similarity).
                 </p>
               </div>
 
-              {/* Retrieval Distance Method Switcher */}
               <div className="inline-flex rounded-lg bg-slate-950 p-0.5 border border-slate-800 text-[11px]">
                 {(
                   [
-                    ['somEncoding', lang === 'en' ? 'SOMEncoding (Proposed)' : 'SOM重编码距离 (本文方法)'],
-                    ['directFeature', lang === 'en' ? 'Direct Feature ED' : '原始特征欧氏距离'],
-                    ['bmuOnly', lang === 'en' ? 'Same-BMU Only' : '仅同 BMU 检索'],
+                    ['somEncoding', 'SOMEncoding (Proposed)'],
+                    ['directFeature', 'Direct Feature ED'],
+                    ['bmuOnly', 'Same-BMU Only'],
                   ] as [RetrievalMethod, string][]
                 ).map(([m, label]) => (
                   <button
@@ -696,7 +625,6 @@ export const App: React.FC = () => {
             </div>
 
             {!compareAllSets ? (
-              /* Single Metric Set Top-8 3D Cards Grid */
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 {activeRetrieval.items.map((item) => {
                   const m = engine.getBlockMetrics(item.sampleIndex);
@@ -758,7 +686,7 @@ export const App: React.FC = () => {
                             className="flex-1 inline-flex items-center justify-center gap-1 py-1 rounded bg-slate-800 hover:bg-rose-500/30 text-[10px] text-slate-300 hover:text-rose-200 cursor-pointer"
                           >
                             <Target className="w-3 h-3" />
-                            <span>{lang === 'en' ? 'Target' : '设为目标'}</span>
+                            <span>Target</span>
                           </button>
                         </div>
                       </div>
@@ -767,7 +695,6 @@ export const App: React.FC = () => {
                 })}
               </div>
             ) : (
-              /* 4-Metric-Set Side-by-Side Comparison View (Reproducing Paper Figs. 10, 11, 12, 13!) */
               <div className="space-y-3">
                 {allSetsRetrievals?.map((resp) => {
                   const sm = meta.somModels[resp.metricSetId];
@@ -787,7 +714,6 @@ export const App: React.FC = () => {
                       </div>
 
                       <div className="grid grid-cols-2 sm:grid-cols-6 gap-2 items-center">
-                        {/* Column 0: Target Reference */}
                         {queryMode === 'block' && (
                           <div
                             onClick={() => inspectBlock(targetSampleIndex)}
@@ -808,7 +734,6 @@ export const App: React.FC = () => {
                           </div>
                         )}
 
-                        {/* Top-5 Retrieved Blocks */}
                         {resp.items.map((item) => {
                           const isInspected = inspectedSampleIndex === item.sampleIndex;
                           return (
@@ -844,7 +769,6 @@ export const App: React.FC = () => {
             )}
           </div>
 
-          {/* Right 4 Cols: NYC 14,248-Block Spatial Distribution Map */}
           <div className="xl:col-span-4">
             <NycSpatialMap
               locations={engine.locations}
@@ -856,7 +780,6 @@ export const App: React.FC = () => {
               targetSampleIndex={queryMode === 'block' ? targetSampleIndex : -1}
               retrievedItems={activeRetrieval.items}
               onSelectSample={selectTargetBlock}
-              lang={lang}
             />
           </div>
         </section>
@@ -877,13 +800,11 @@ export const App: React.FC = () => {
         </div>
       </footer>
 
-      {/* 15x15 Pearson Correlation & Table 1 Modal */}
       <CorrelationMatrixModal
         open={showCorrModal}
         onClose={() => setShowCorrModal(false)}
         indicators={meta.indicators}
         pcc={meta.pearsonCorrelation}
-        lang={lang}
       />
     </div>
   );

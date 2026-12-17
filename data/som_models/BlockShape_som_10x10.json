@@ -1,7 +1,6 @@
 {
   "id": "BlockShape",
   "name": "BlockShape (4 UMIs)",
-  "nameZh": "BlockShape \u4e8c\u7ef4\u5f62\u72b6\u6307\u6807\u96c6 (4\u9879)",
   "paperSource": "Xu & Li (2019)",
   "gridWidth": 10,
   "gridHeight": 10,

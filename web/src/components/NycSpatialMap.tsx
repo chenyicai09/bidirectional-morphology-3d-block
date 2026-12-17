@@ -3,16 +3,15 @@ import { Compass, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
 import type { IndicatorMeta, RetrievalItem, SomModelData } from '../types';
 
 interface NycSpatialMapProps {
-  locations: Float32Array; // N * 2 (lon, lat)
-  metrics15d: Float32Array; // N * 15
-  bmus: Uint8Array; // N
+  locations: Float32Array;
+  metrics15d: Float32Array;
+  bmus: Uint8Array;
   som: SomModelData;
   indicators: IndicatorMeta[];
   aoiIds: number[];
-  targetSampleIndex: number; // -1 if custom sliders
+  targetSampleIndex: number;
   retrievedItems: RetrievalItem[];
   onSelectSample: (sampleIndex: number) => void;
-  lang: 'en' | 'zh';
 }
 
 export const NycSpatialMap: React.FC<NycSpatialMapProps> = ({
@@ -25,10 +24,9 @@ export const NycSpatialMap: React.FC<NycSpatialMapProps> = ({
   targetSampleIndex,
   retrievedItems,
   onSelectSample,
-  lang,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [colorBy, setColorBy] = useState<'som' | number>('som'); // 'som' or indicator index 0..14
+  const [colorBy, setColorBy] = useState<'som' | number>('som');
   const [zoom, setZoom] = useState<number>(1);
   const [pan, setPan] = useState<[number, number]>([0, 0]);
   const [hoveredIdx, setHoveredIdx] = useState<number>(-1);
@@ -39,7 +37,6 @@ export const NycSpatialMap: React.FC<NycSpatialMapProps> = ({
     pan0: [0, 0],
   });
 
-  // NYC bounding box from dataset: lon [-74.042, -73.728], lat [40.552, 40.873]
   const lonMin = -74.045,
     lonMax = -73.725;
   const latMin = 40.55,
@@ -114,7 +111,6 @@ export const NycSpatialMap: React.FC<NycSpatialMapProps> = ({
       ctx.fillRect(sx - ptRadius * 0.5, sy - ptRadius * 0.5, ptRadius, ptRadius);
     }
 
-    // Draw Top-K Retrieved Similar Blocks
     for (let r = retrievedItems.length - 1; r >= 0; r--) {
       const item = retrievedItems[r];
       const idx = item.sampleIndex;
@@ -135,7 +131,6 @@ export const NycSpatialMap: React.FC<NycSpatialMapProps> = ({
       ctx.fillText(String(item.rank), sx, sy + 0.5);
     }
 
-    // Draw Target Block (Crimson beacon)
     if (targetSampleIndex >= 0 && targetSampleIndex < N) {
       const [tx, ty] = projectToCanvas(
         locations[targetSampleIndex * 2],
@@ -157,7 +152,6 @@ export const NycSpatialMap: React.FC<NycSpatialMapProps> = ({
       ctx.stroke();
     }
 
-    // Hovered block ring
     if (hoveredIdx >= 0) {
       const [hx, hy] = projectToCanvas(
         locations[hoveredIdx * 2],
@@ -184,7 +178,7 @@ export const NycSpatialMap: React.FC<NycSpatialMapProps> = ({
     const w = rect.width;
     const h = rect.height;
     let bestIdx = -1;
-    let bestD2 = 12 * 12; // 12px hit radius
+    let bestD2 = 12 * 12;
     const N = aoiIds.length;
     for (let i = 0; i < N; i++) {
       const [sx, sy] = projectToCanvas(locations[i * 2], locations[i * 2 + 1], w, h);
@@ -203,9 +197,7 @@ export const NycSpatialMap: React.FC<NycSpatialMapProps> = ({
         <div className="flex items-center gap-2">
           <Compass className="w-4 h-4 text-sky-400" />
           <h3 className="text-xs font-semibold text-white">
-            {lang === 'en'
-              ? 'NYC Spatial Distribution (14,248 Blocks)'
-              : '纽约市 14,248 个三维街区空间分布联动图'}
+            NYC Spatial Distribution (14,248 Blocks)
           </h3>
         </div>
 
@@ -217,12 +209,10 @@ export const NycSpatialMap: React.FC<NycSpatialMapProps> = ({
             }
             className="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-slate-200 focus:outline-none focus:border-sky-500"
           >
-            <option value="som">
-              {lang === 'en' ? `Color: ${som.id} Cluster RGB` : `着色: ${som.id} 聚类色彩`}
-            </option>
+            <option value="som">Color: {som.id} Cluster RGB</option>
             {indicators.map((ind) => (
               <option key={ind.id} value={ind.index}>
-                {ind.id} — {lang === 'en' ? ind.name : ind.nameZh}
+                {ind.id} — {ind.name}
               </option>
             ))}
           </select>
@@ -295,16 +285,15 @@ export const NycSpatialMap: React.FC<NycSpatialMapProps> = ({
           className="w-full h-full block cursor-crosshair"
         />
 
-        {/* Legend & Hover Tooltip */}
         <div className="absolute bottom-2 left-2.5 right-2.5 flex items-center justify-between pointer-events-none text-[10px]">
           <div className="flex items-center gap-3 bg-slate-900/85 backdrop-blur px-2.5 py-1 rounded border border-slate-800 text-slate-300">
             <span className="inline-flex items-center gap-1">
               <span className="w-2.5 h-2.5 rounded-full bg-rose-500 border border-white" />
-              {lang === 'en' ? 'Target' : '目标街区'}
+              Target
             </span>
             <span className="inline-flex items-center gap-1">
               <span className="w-2.5 h-2.5 rounded-full bg-sky-500 border border-white" />
-              {lang === 'en' ? 'Retrieved Top-K' : '检索相似街区'}
+              Retrieved Top-K
             </span>
           </div>
 

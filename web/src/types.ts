@@ -6,7 +6,6 @@ export interface IndicatorMeta {
   index: number;
   id: string;
   name: string;
-  nameZh: string;
   category: 'Height' | 'SurfaceRatio' | 'BlockContent' | 'Block2DShape';
   unit: string;
   desc: string;
@@ -27,14 +26,12 @@ export interface BenchmarkCase {
   sampleIndex: number;
   aoiId: number;
   title: string;
-  titleZh: string;
   desc: string;
 }
 
 export interface SomModelData {
   id: MetricSetId;
   name: string;
-  nameZh: string;
   paperSource: string;
   gridWidth: number;
   gridHeight: number;

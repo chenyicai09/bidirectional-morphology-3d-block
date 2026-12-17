@@ -1,5 +1,6 @@
 # Bi-Directional Mapping of Morphology Metrics and 3D City Blocks
 
+[![Live Web Explorer](https://img.shields.io/badge/Live%203D%20Explorer-GitHub%20Pages-0ea5e9?logo=github)](https://chenyicai09.github.io/bidirectional-morphology-3d-block/)
 [![Journal](https://img.shields.io/badge/Journal-Sustainable%20Cities%20and%20Society-2E8B57)](https://doi.org/10.1016/j.scs.2025.106441)
 [![DOI](https://img.shields.io/badge/DOI-10.1016%2Fj.scs.2025.106441-blue)](https://doi.org/10.1016/j.scs.2025.106441)
 [![License: MIT](https://img.shields.io/badge/Code%20License-MIT-sky.svg)](./LICENSE)
@@ -11,6 +12,12 @@ Official code, full New York City 3D block dataset (14,248 city blocks), trained
 > **Chenyi Cai**\*, **Biao Li**, **Qiyan Zhang**, **Xiao Wang**, **Filip Biljecki**, **Pieter Herthogs**
 > *Sustainable Cities and Society*, Volume 129, 2025, 106441.
 > Open Access Article: https://doi.org/10.1016/j.scs.2025.106441
+
+### Live Interactive 3D SOM Retrieval Platform
+
+Explore all **14,248 3D NYC city blocks**, `10×10` SOM topological clusters, `100D SOMEncoding` context vectors, and real-time bi-directional retrieval directly in your browser:
+
+**https://chenyicai09.github.io/bidirectional-morphology-3d-block/**
 
 ---
 
@@ -34,16 +41,16 @@ This repository implements our **four-step bi-directional mapping framework** ac
 
 ## Reproduction Guide: Choose Your Workflow
 
-Depending on your goal, we provide **two separate step-by-step paths** (无需从头跑 GIS 即可直接复现结果的**路径 A**，以及从原始 OSM / Shapefile 数据预处理开始跑通全流程的**路径 B**):
+Depending on your goal, we provide **two separate step-by-step reproduction paths**:
 
-- **[Workflow A — Directly Reproduce Paper Results & Launch 3D Web App (Fastest)](#workflow-a--directly-reproduce-paper-results--launch-3d-web-app)**: Uses the pre-computed 15D indicator tables, trained 10×10 SOM weights, and compressed 3D block shards already bundled in this Git repository. **No large GIS download or Mathematica license required.**
+- **[Workflow A — Directly Reproduce Paper Results & Run 3D Web App (Fastest)](#workflow-a--directly-reproduce-paper-results--run-3d-web-app)**: Uses the pre-computed 15D indicator tables, trained 10×10 SOM weights, and compressed 3D block shards already bundled in this Git repository. **No large GIS download or Mathematica license required.**
 - **[Workflow B — Run Full Pipeline from Raw OSM / Shapefile Data Processing](#workflow-b--run-full-pipeline-from-raw-osm--shapefile-data-processing)**: Downloads the raw NYC OpenStreetMap `.osm.pbf`, Shapefiles, and 14,248 raw `.obj` meshes from **[GitHub Releases (`v1.0.0`)](https://github.com/chenyicai09/bidirectional-morphology-3d-block/releases/tag/v1.0.0)** to execute everything from road-network block slicing and height imputation to 3D `.obj` generation, indicator calculation, SOM training, and retrieval.
 
 ---
 
-### Workflow A — Directly Reproduce Paper Results & Launch 3D Web App
+### Workflow A — Directly Reproduce Paper Results & Run 3D Web App
 
-*(适合想直接跑通论文检索结果、相关性分析及体验交互式 3D SOM 可视化系统的用户)*
+Recommended if you want to immediately verify the paper's correlation analysis, `SOMEncoding` vectors, and 3D case retrieval rankings, or run the interactive 3D web platform locally.
 
 #### A1. Clone the Repository
 
@@ -81,7 +88,9 @@ Case 1: Low-density courtyard/perimeter block  (Sample Index: 12056, OBJ Model: 
 
 *(Optional: If you prefer Wolfram Mathematica, open `notebooks_and_code/step4_retrieval_eval/Case_Retrieval_Evaluation.nb` directly with the raw `.m` weights in `data/som_models/mathematica_raw/`.)*
 
-#### A3. Launch the Interactive 3D SOM Retrieval Web Application
+#### A3. Run the Interactive 3D SOM Retrieval Web Application Locally
+
+The web platform is already hosted live at **https://chenyicai09.github.io/bidirectional-morphology-3d-block/**. To run or customize it locally:
 
 ```bash
 cd web
@@ -89,13 +98,13 @@ npm install
 npm run dev
 ```
 
-Open the local URL printed in your terminal (e.g. `http://localhost:5173/`) to explore all **14,248 NYC 3D blocks** interactively in Three.js, inspect the `10×10` SOM topology & `100D SOMEncoding` grayscale matrices, drag **15 morphology metric sliders** for real-time *Metric-to-Form* synthesis, compare all 4 metric sets side-by-side, and export `.OBJ` models.
+Open `http://localhost:5173/` to explore all **14,248 NYC 3D blocks** interactively in Three.js, inspect the `10×10` SOM topology & `100D SOMEncoding` grayscale matrices, drag **15 morphology metric sliders** for real-time *Metric-to-Form* synthesis, compare all 4 metric sets side-by-side, and export `.OBJ` models.
 
 ---
 
 ### Workflow B — Run Full Pipeline from Raw OSM / Shapefile Data Processing
 
-*(适合想从原始 OpenStreetMap 路网街区切分、缺失高度补全、三维 `.obj` 批量生成开始跑通完整数据处理与训练流程，或迁移至其他城市数据集的用户)*
+Recommended if you want to reproduce the entire geospatial data pipeline from raw OpenStreetMap road slicing, missing height imputation, and batch 3D `.obj` mesh extrusion through SOM training, or adapt the pipeline to a new city dataset.
 
 #### B1. Create the Full Geospatial Python Environment
 
@@ -176,13 +185,12 @@ Run `notebooks_and_code/step4_retrieval_eval/retrieve_3d_blocks.py` (or `Case_Re
 │   └── public/data/                      # Compressed binary 3D shards (20.9 MB for all 14,248 blocks)
 │
 ├── scripts/
-│   ├── github-pages-workflow.yml         # GitHub Actions template for automatic GitHub Pages deployment
+│   ├── deploy_gh_pages.sh                # Standard build & deploy script to gh-pages branch
+│   ├── github-pages-workflow.yml         # GitHub Actions workflow template for GitHub Pages
 │   └── package_release_assets.py         # Maintainer script to package raw .obj and GIS release ZIPs
 ├── environment.yml                       # Full geospatial Conda environment (for Workflow B)
 └── requirements.txt                      # Python pip dependencies
 ```
-
-*(Note on GitHub Pages deployment: once the repository is set to Public, move `scripts/github-pages-workflow.yml` to `.github/workflows/deploy-pages.yml` and set **Settings → Pages → Source** to **GitHub Actions** to publish the live web app automatically.)*
 
 ---
 

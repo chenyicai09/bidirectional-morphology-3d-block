@@ -16,11 +16,9 @@ interface SomGridExplorerProps {
   selectedSampleIndex: number;
   onSelectSample: (sampleIndex: number) => void;
   onUserInteract?: () => void;
-  lang: 'en' | 'zh';
 }
 
 function viridisCss(t: number, alpha = 0.85): string {
-  // Smooth Viridis-inspired scientific colormap
   const c = Math.max(0, Math.min(1, t));
   let r: number, g: number, b: number;
   if (c < 0.5) {
@@ -47,7 +45,6 @@ export const SomGridExplorer: React.FC<SomGridExplorerProps> = ({
   selectedSampleIndex,
   onSelectSample,
   onUserInteract,
-  lang,
 }) => {
   const [colorMode, setColorMode] = useState<GridColorMode>('rgb');
   const [cellModelMode, setCellModelMode] = useState<CellModelMode>('1x1');
@@ -86,7 +83,6 @@ export const SomGridExplorer: React.FC<SomGridExplorerProps> = ({
       const span = Math.max(maxV - minV, 1e-6);
       return vals.map((v) => viridisCss((v - minV) / span, 0.82));
     }
-    // density
     const maxCnt = Math.max(...som.neuronCounts, 1);
     return som.neuronCounts.map((cnt) =>
       cnt === 0 ? 'rgba(15, 23, 42, 0.95)' : viridisCss(Math.sqrt(cnt / maxCnt), 0.8)
@@ -105,35 +101,29 @@ export const SomGridExplorer: React.FC<SomGridExplorerProps> = ({
 
   return (
     <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 flex flex-col gap-3">
-      {/* Header & Controls */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <div className="flex items-center gap-2">
             <h2 className="text-sm font-semibold text-white">
-              {lang === 'en'
-                ? `10×10 SOM Topology Map — ${som.id}`
-                : `10×10 SOM 自组织映射拓扑空间 — ${som.id}`}
+              10×10 SOM Topology Map — {som.id}
             </h2>
             <span className="px-2 py-0.5 text-[10px] font-mono rounded-full bg-slate-800 text-slate-300 border border-slate-700">
-              {100 - unusedCount}/100 {lang === 'en' ? 'active neurons' : '激活神经元'}
+              {100 - unusedCount}/100 active neurons
             </span>
           </div>
           <p className="text-xs text-slate-400 mt-0.5">
-            {lang === 'en'
-              ? 'Click any neuron to inspect its clustered 3D NYC blocks. Glowing rings indicate Target BMU (#1–#3).'
-              : '点击任意神经元可检视落入该聚类的纽约 3D 街区；高亮边框标示当前目标的最近邻神经元 (#1–#3)。'}
+            Click any neuron to inspect its clustered 3D NYC blocks. Glowing rings indicate Target BMU (#1–#3).
           </p>
         </div>
 
-        {/* Display toggles */}
         <div className="flex flex-wrap items-center gap-2">
           <div className="inline-flex rounded-lg bg-slate-950 p-0.5 border border-slate-800 text-[11px]">
             {(
               [
-                ['rgb', lang === 'en' ? 'Weight RGB (Fig.6)' : '权重色彩 (Fig.6)'],
-                ['activation', lang === 'en' ? 'SOMEncoding' : '激活距离'],
-                ['component', lang === 'en' ? 'UMI Plane' : '单指标热力'],
-                ['density', lang === 'en' ? 'Density' : '样本数'],
+                ['rgb', 'Weight RGB (Fig.6)'],
+                ['activation', 'SOMEncoding'],
+                ['component', 'UMI Plane'],
+                ['density', 'Density'],
               ] as [GridColorMode, string][]
             ).map(([m, label]) => (
               <button
@@ -160,7 +150,7 @@ export const SomGridExplorer: React.FC<SomGridExplorerProps> = ({
                 const meta = indicators[som.featureIndices[idx]];
                 return (
                   <option key={fid} value={idx}>
-                    {fid} — {lang === 'en' ? meta?.name : meta?.nameZh}
+                    {fid} — {meta?.name}
                   </option>
                 );
               })}
@@ -170,7 +160,7 @@ export const SomGridExplorer: React.FC<SomGridExplorerProps> = ({
           <div className="inline-flex rounded-lg bg-slate-950 p-0.5 border border-slate-800">
             <button
               onClick={() => setCellModelMode('1x1')}
-              title={lang === 'en' ? '1 Block per Neuron (Paper Fig. 6)' : '每格1个3D模型 (Fig. 6)'}
+              title="1 Block per Neuron (Paper Fig. 6)"
               className={`p-1.5 rounded-md transition cursor-pointer ${
                 cellModelMode === '1x1' ? 'bg-slate-800 text-sky-300' : 'text-slate-400 hover:text-white'
               }`}
@@ -179,7 +169,7 @@ export const SomGridExplorer: React.FC<SomGridExplorerProps> = ({
             </button>
             <button
               onClick={() => setCellModelMode('2x2')}
-              title={lang === 'en' ? '4 Blocks per Neuron (Paper Fig. 7)' : '每格4个3D模型 (Fig. 7)'}
+              title="4 Blocks per Neuron (Paper Fig. 7)"
               className={`p-1.5 rounded-md transition cursor-pointer ${
                 cellModelMode === '2x2' ? 'bg-slate-800 text-sky-300' : 'text-slate-400 hover:text-white'
               }`}
@@ -188,7 +178,7 @@ export const SomGridExplorer: React.FC<SomGridExplorerProps> = ({
             </button>
             <button
               onClick={() => setCellModelMode('none')}
-              title={lang === 'en' ? 'Color Cells Only' : '仅显示色彩网格'}
+              title="Color Cells Only"
               className={`p-1.5 rounded-md transition cursor-pointer ${
                 cellModelMode === 'none' ? 'bg-slate-800 text-sky-300' : 'text-slate-400 hover:text-white'
               }`}
@@ -199,7 +189,6 @@ export const SomGridExplorer: React.FC<SomGridExplorerProps> = ({
         </div>
       </div>
 
-      {/* 10x10 SOM Matrix */}
       <div className="w-full aspect-square max-w-[680px] mx-auto grid grid-cols-10 grid-rows-10 gap-1 p-1.5 rounded-xl bg-slate-950 border border-slate-800 shadow-inner">
         {Array.from({ length: 100 }, (_, k) => {
           const count = som.neuronCounts[k];
@@ -249,7 +238,6 @@ export const SomGridExplorer: React.FC<SomGridExplorerProps> = ({
                 </span>
               )}
 
-              {/* Rank badge for Target BMU #1 / #2 / #3 */}
               {rankBadge && (
                 <span
                   className={`absolute top-0.5 left-0.5 px-1 py-0 text-[8px] font-bold rounded leading-tight shadow ${
@@ -266,30 +254,21 @@ export const SomGridExplorer: React.FC<SomGridExplorerProps> = ({
         })}
       </div>
 
-      {/* Inspected Neuron Strip */}
       <div className="rounded-lg bg-slate-950/80 border border-slate-800 p-3">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2 text-xs">
             <Sparkles className="w-3.5 h-3.5 text-amber-400" />
             <span className="font-semibold text-slate-200">
-              {lang === 'en'
-                ? `Neuron (${Math.floor(activeNeuron / 10)}, ${activeNeuron % 10}) Cluster Representatives`
-                : `神经元 (${Math.floor(activeNeuron / 10)}, ${activeNeuron % 10}) 聚类代表三维街区`}
+              Neuron ({Math.floor(activeNeuron / 10)}, {activeNeuron % 10}) Cluster Representatives
             </span>
-            <span className="text-slate-400">
-              ({som.neuronCounts[activeNeuron]} {lang === 'en' ? 'blocks in BMU' : '个街区落入此单元'})
-            </span>
+            <span className="text-slate-400">({som.neuronCounts[activeNeuron]} blocks in BMU)</span>
           </div>
-          <span className="text-[11px] text-slate-500">
-            {lang === 'en' ? 'Click a block to set as Target' : '点击任意街区设为检索目标'}
-          </span>
+          <span className="text-[11px] text-slate-500">Click a block to set as Target</span>
         </div>
 
         {activeNeuronSamples.length === 0 ? (
           <div className="text-xs text-slate-500 py-4 text-center">
-            {lang === 'en'
-              ? 'Unused SOM neuron (0 blocks assigned as BMU — see Paper Fig. A.15 discussion).'
-              : '空白神经元（训练后无样本将此单元作为 BMU —— 详见论文 Fig. A.15 分析）。'}
+            Unused SOM neuron (0 blocks assigned as BMU — see Paper Fig. A.15 discussion).
           </div>
         ) : (
           <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
