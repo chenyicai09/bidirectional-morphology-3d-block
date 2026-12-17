@@ -164,9 +164,10 @@ export class SomRetrievalEngine {
     raw15D: number[],
     metricSetId: MetricSetId,
     method: RetrievalMethod = 'somEncoding',
-    topK = 8
+    topK = 8,
+    excludeSampleIndex = -1
   ): RetrievalResponse {
-    return this.retrieveInternal(raw15D, metricSetId, method, topK, -1);
+    return this.retrieveInternal(raw15D, metricSetId, method, topK, excludeSampleIndex);
   }
 
   private retrieveInternal(
