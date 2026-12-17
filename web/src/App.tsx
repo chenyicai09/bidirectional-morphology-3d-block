@@ -12,6 +12,8 @@ import {
   Target,
   Eye,
   Play,
+  Sparkles,
+  LayoutDashboard,
 } from 'lucide-react';
 import type {
   AppMetadata,
@@ -27,12 +29,14 @@ import { SomGridExplorer } from './components/SomGridExplorer';
 import { SomEncodingVisualizer } from './components/SomEncodingVisualizer';
 import { NycSpatialMap } from './components/NycSpatialMap';
 import { CorrelationMatrixModal } from './components/CorrelationMatrixModal';
+import { PromotionalFrontpage } from './components/PromotionalFrontpage';
 
 export const App: React.FC = () => {
   const [engine, setEngine] = useState<SomRetrievalEngine | null>(null);
   const [loadingMsg, setLoadingMsg] = useState<string>('Loading NYC 14,248 3D Blocks & SOM Models...');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  const [activePage, setActivePage] = useState<'frontpage' | 'workbench'>('frontpage');
   const [metricSetId, setMetricSetId] = useState<MetricSetId>('AllBlockMetric');
   const [queryMode, setQueryMode] = useState<'block' | 'sliders'>('block');
   const [retrievalMethod, setRetrievalMethod] = useState<RetrievalMethod>('somEncoding');
@@ -248,40 +252,70 @@ export const App: React.FC = () => {
 
           {/* Right Global Actions */}
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-xl bg-slate-900 p-1 border border-slate-800">
-              {METRIC_SET_ORDER.map((mId) => {
-                const sm = meta.somModels[mId];
-                const active = metricSetId === mId;
-                return (
-                  <button
-                    key={mId}
-                    onClick={() => setMetricSetId(mId)}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer ${
-                      active
-                        ? 'bg-sky-500 text-slate-950 font-semibold shadow'
-                        : 'text-slate-300 hover:text-white'
-                    }`}
-                  >
-                    {mId}{' '}
-                    <span className={active ? 'text-slate-800' : 'text-slate-500'}>
-                      ({sm.featureIndices.length}D)
-                    </span>
-                  </button>
-                );
-              })}
+            {/* Page Switcher: Frontpage Showcase vs Full SOM Research Workbench */}
+            <div className="inline-flex rounded-xl bg-slate-900 p-1 border border-slate-800 mr-1">
+              <button
+                onClick={() => setActivePage('frontpage')}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer ${
+                  activePage === 'frontpage'
+                    ? 'bg-gradient-to-r from-sky-500 to-emerald-500 text-slate-950 font-bold shadow'
+                    : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Frontpage Showcase</span>
+              </button>
+              <button
+                onClick={() => setActivePage('workbench')}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer ${
+                  activePage === 'workbench'
+                    ? 'bg-sky-500 text-slate-950 font-bold shadow'
+                    : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                <LayoutDashboard className="w-3.5 h-3.5" />
+                <span>SOM Workbench</span>
+              </button>
             </div>
 
-            <button
-              onClick={() => setCompareAllSets((v) => !v)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer ${
-                compareAllSets
-                  ? 'bg-amber-500/20 border-amber-400/50 text-amber-300'
-                  : 'bg-slate-900 border-slate-800 text-slate-300 hover:text-white'
-              }`}
-            >
-              <Columns4 className="w-3.5 h-3.5" />
-              <span>Compare 4 Sets (Figs. 10–13)</span>
-            </button>
+            {activePage === 'workbench' && (
+              <>
+                <div className="inline-flex rounded-xl bg-slate-900 p-1 border border-slate-800">
+                  {METRIC_SET_ORDER.map((mId) => {
+                    const sm = meta.somModels[mId];
+                    const active = metricSetId === mId;
+                    return (
+                      <button
+                        key={mId}
+                        onClick={() => setMetricSetId(mId)}
+                        className={`px-2.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer ${
+                          active
+                            ? 'bg-sky-500 text-slate-950 font-semibold shadow'
+                            : 'text-slate-300 hover:text-white'
+                        }`}
+                      >
+                        {mId}{' '}
+                        <span className={active ? 'text-slate-800' : 'text-slate-500'}>
+                          ({sm.featureIndices.length}D)
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <button
+                  onClick={() => setCompareAllSets((v) => !v)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer ${
+                    compareAllSets
+                      ? 'bg-amber-500/20 border-amber-400/50 text-amber-300'
+                      : 'bg-slate-900 border-slate-800 text-slate-300 hover:text-white'
+                  }`}
+                >
+                  <Columns4 className="w-3.5 h-3.5" />
+                  <span>Compare 4 Sets (Figs. 10–13)</span>
+                </button>
+              </>
+            )}
 
             <button
               onClick={() => setShowCorrModal(true)}
@@ -294,7 +328,19 @@ export const App: React.FC = () => {
         </div>
       </header>
 
-      {/* Sub-bar: Bi-Directional Input Selector */}
+      {activePage === 'frontpage' ? (
+        <PromotionalFrontpage
+          engine={engine}
+          onEnterWorkbench={(sampleIdx) => {
+            if (typeof sampleIdx === 'number' && sampleIdx >= 0) {
+              selectTargetBlock(sampleIdx);
+            }
+            setActivePage('workbench');
+          }}
+        />
+      ) : (
+        <>
+          {/* Sub-bar: Bi-Directional Input Selector */}
       <div className="bg-slate-900/45 border-b border-slate-800/80 px-4 lg:px-6 py-2.5">
         <div className="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
@@ -784,6 +830,8 @@ export const App: React.FC = () => {
           </div>
         </section>
       </main>
+        </>
+      )}
 
       {/* Academic Citation Footer */}
       <footer className="border-t border-slate-800/80 bg-slate-950/90 px-4 lg:px-6 py-4 text-xs text-slate-400">

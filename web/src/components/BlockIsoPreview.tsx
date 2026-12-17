@@ -49,7 +49,7 @@ export const BlockIsoPreview: React.FC<BlockIsoPreviewProps> = ({
     if (cached) {
       setBlock(cached);
     } else {
-      setBlock(undefined);
+      // Keep previous frame visible until shard arrives to prevent blank flicker during live morphing
       blockStore.ensureBlocks([sampleIndex]).catch(() => {});
     }
     return blockStore.subscribe(() => {
