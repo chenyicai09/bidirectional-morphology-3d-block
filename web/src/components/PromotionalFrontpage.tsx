@@ -23,7 +23,6 @@ const REGIME_PRESETS: UrbanRegimePreset[] = [
   { id: 'linear', label: 'Linear', anchorCaseNum: 2 },
   { id: 'midrise', label: 'Mid-Rise', anchorCaseNum: 3 },
   { id: 'towerpark', label: 'Towers', anchorCaseNum: 5 },
-  { id: 'triangular', label: 'Wedge', anchorCaseNum: 9 },
   { id: 'highrise', label: 'High-Rise', anchorCaseNum: 7 },
 ];
 
