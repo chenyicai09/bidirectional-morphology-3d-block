@@ -1,19 +1,16 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  ArrowLeft,
   ArrowRightLeft,
-  BookOpen,
-  Boxes,
+  ArrowUpRight,
   Columns4,
   Dices,
-  ExternalLink,
+  Eye,
+  Play,
   Search,
   Sliders,
   Table2,
   Target,
-  Eye,
-  Play,
-  Sparkles,
-  LayoutDashboard,
 } from 'lucide-react';
 import type {
   AppMetadata,
@@ -43,7 +40,6 @@ export const App: React.FC = () => {
   const [compareAllSets, setCompareAllSets] = useState<boolean>(false);
   const [showCorrModal, setShowCorrModal] = useState<boolean>(false);
 
-  // Default to auto-cycling Paper Benchmark Cases 1–9 every 2.2s until the user selects a case/block
   const [isAutoCarousel, setIsAutoCarousel] = useState<boolean>(true);
   const [carouselIdx, setCarouselIdx] = useState<number>(0);
   const [targetSampleIndex, setTargetSampleIndex] = useState<number>(12056);
@@ -94,7 +90,7 @@ export const App: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (!engine || !isAutoCarousel) return;
+    if (!engine || !isAutoCarousel || activePage !== 'workbench') return;
     const cases = engine.meta.benchmarkCases;
     if (!cases || cases.length === 0) return;
 
@@ -111,7 +107,7 @@ export const App: React.FC = () => {
     }, 2200);
 
     return () => window.clearInterval(timer);
-  }, [engine, isAutoCarousel]);
+  }, [engine, isAutoCarousel, activePage]);
 
   const selectTargetBlock = (sampleIdx: number) => {
     if (!engine) return;
@@ -175,10 +171,10 @@ export const App: React.FC = () => {
 
   if (errorMsg) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-950 text-rose-400 p-6">
-        <div className="max-w-md rounded-xl border border-rose-500/40 bg-rose-950/20 p-6 text-center space-y-2">
-          <div className="font-bold text-lg">Failed to Initialize Dataset</div>
-          <div className="text-sm text-rose-300">{errorMsg}</div>
+      <div className="min-h-screen flex items-center justify-center studio-canvas-bg text-[#111317] p-6">
+        <div className="max-w-md border border-[#111317] p-6 text-center space-y-2">
+          <div className="font-bold text-base">Failed to Initialize Dataset</div>
+          <div className="text-sm text-[#4E545C]">{errorMsg}</div>
         </div>
       </div>
     );
@@ -186,9 +182,9 @@ export const App: React.FC = () => {
 
   if (!engine || !activeRetrieval) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-slate-950 text-slate-200 gap-4">
-        <div className="w-10 h-10 rounded-full border-2 border-sky-400 border-t-transparent animate-spin" />
-        <div className="text-sm font-medium text-slate-300">{loadingMsg}</div>
+      <div className="min-h-screen flex flex-col items-center justify-center studio-canvas-bg text-[#111317] gap-3">
+        <div className="w-7 h-7 border-2 border-[#111317] border-t-transparent rounded-full animate-spin" />
+        <div className="text-xs font-medium tracking-wide text-[#4E545C]">{loadingMsg}</div>
       </div>
     );
   }
@@ -234,57 +230,35 @@ export const App: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#060911] text-slate-100 flex flex-col">
-      {/* Top Academic Header */}
-      <header className="sticky top-0 z-30 backdrop-blur-md bg-slate-950/85 border-b border-slate-800/90 px-4 lg:px-6 py-3">
+    <div className="min-h-screen studio-canvas-bg text-[#111317] flex flex-col">
+      {/* Minimalist Swiss Studio Header */}
+      <header className="sticky top-0 z-30 backdrop-blur-md bg-[#CFD3D9]/90 border-b border-[#111317]/20 px-5 lg:px-8 py-3">
         <div className="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20">
-              <Boxes className="w-5 h-5 text-white" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-sm sm:text-base font-bold tracking-tight text-white">
-                  Bi-Directional Mapping of Morphology Metrics &amp; 3D City Blocks
-                </h1>
-                <a
-                  href="https://doi.org/10.1016/j.scs.2025.106441"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-medium rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition"
-                >
-                  <BookOpen className="w-3 h-3" />
-                  <span>SCS 2025 Paper</span>
-                  <ExternalLink className="w-2.5 h-2.5" />
-                </a>
-              </div>
-              <p className="text-[11px] text-slate-400">
-                Interactive SOM Topology Clustering, 100D SOMEncoding &amp; Real-Time 3D Case Retrieval across 14,248 NYC City Blocks
-              </p>
-            </div>
+          <div className="flex items-center gap-4">
+            <button
+              onClick={() => setActivePage('frontpage')}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 border border-[#111317]/35 hover:bg-[#111317] hover:text-white text-xs font-semibold transition cursor-pointer"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Showcase</span>
+            </button>
+            <span className="w-6 h-[1px] bg-[#111317]/35 hidden sm:inline-block" />
+            <h1 className="text-sm sm:text-base font-semibold tracking-tight text-[#111317]">
+              SOM Research Workbench — 14,248 NYC 3D City Blocks
+            </h1>
+            <a
+              href="https://doi.org/10.1016/j.scs.2025.106441"
+              target="_blank"
+              rel="noreferrer"
+              className="hidden md:inline-flex items-center gap-1 text-xs text-[#5E646C] hover:text-[#111317]"
+            >
+              <span>SCS 2025</span>
+              <ArrowUpRight className="w-3 h-3" />
+            </a>
           </div>
 
-          {/* Right Global Actions */}
           <div className="flex flex-wrap items-center gap-2">
-            {/* Page Switcher: Back to Frontpage Showcase vs Full SOM Research Workbench */}
-            <div className="inline-flex rounded-xl bg-slate-900 p-1 border border-slate-800 mr-1">
-              <button
-                onClick={() => setActivePage('frontpage')}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-white transition cursor-pointer"
-              >
-                <Sparkles className="w-3.5 h-3.5 text-sky-400" />
-                <span>Frontpage</span>
-              </button>
-              <button
-                onClick={() => setActivePage('workbench')}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-500 text-slate-950 shadow transition cursor-pointer"
-              >
-                <LayoutDashboard className="w-3.5 h-3.5" />
-                <span>Workbench</span>
-              </button>
-            </div>
-
-            <div className="inline-flex rounded-xl bg-slate-900 p-1 border border-slate-800">
+            <div className="inline-flex border border-[#111317]/30">
               {METRIC_SET_ORDER.map((mId) => {
                 const sm = meta.somModels[mId];
                 const active = metricSetId === mId;
@@ -292,16 +266,13 @@ export const App: React.FC = () => {
                   <button
                     key={mId}
                     onClick={() => setMetricSetId(mId)}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer ${
+                    className={`px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
                       active
-                        ? 'bg-sky-500 text-slate-950 font-semibold shadow'
-                        : 'text-slate-300 hover:text-white'
+                        ? 'bg-[#111317] text-white font-semibold'
+                        : 'text-[#3A3F47] hover:text-[#111317]'
                     }`}
                   >
-                    {mId}{' '}
-                    <span className={active ? 'text-slate-800' : 'text-slate-500'}>
-                      ({sm.featureIndices.length}D)
-                    </span>
+                    {mId} ({sm.featureIndices.length}D)
                   </button>
                 );
               })}
@@ -309,21 +280,21 @@ export const App: React.FC = () => {
 
             <button
               onClick={() => setCompareAllSets((v) => !v)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium border transition cursor-pointer ${
                 compareAllSets
-                  ? 'bg-amber-500/20 border-amber-400/50 text-amber-300'
-                  : 'bg-slate-900 border-slate-800 text-slate-300 hover:text-white'
+                  ? 'bg-[#111317] border-[#111317] text-white'
+                  : 'border-[#111317]/30 text-[#111317] hover:bg-[#111317] hover:text-white'
               }`}
             >
               <Columns4 className="w-3.5 h-3.5" />
-              <span>Compare 4 Sets (Figs. 10–13)</span>
+              <span>Compare 4 Sets</span>
             </button>
 
             <button
               onClick={() => setShowCorrModal(true)}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium border border-[#111317]/30 text-[#111317] hover:bg-[#111317] hover:text-white transition cursor-pointer"
             >
-              <Table2 className="w-3.5 h-3.5 text-sky-400" />
+              <Table2 className="w-3.5 h-3.5" />
               <span>15 UMIs &amp; PCC</span>
             </button>
           </div>
@@ -331,20 +302,20 @@ export const App: React.FC = () => {
       </header>
 
       {/* Sub-bar: Bi-Directional Input Selector */}
-      <div className="bg-slate-900/45 border-b border-slate-800/80 px-4 lg:px-6 py-2.5">
+      <div className="bg-[#D5D9DF]/70 border-b border-[#111317]/15 px-5 lg:px-8 py-2.5">
         <div className="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-lg bg-slate-950 p-0.5 border border-slate-800 text-xs">
+            <div className="inline-flex border border-[#111317]/30 text-xs">
               <button
                 onClick={() => setQueryMode('block')}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-medium transition cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 font-medium transition cursor-pointer ${
                   queryMode === 'block'
-                    ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-[#111317] text-white font-semibold'
+                    : 'text-[#4E545C] hover:text-[#111317]'
                 }`}
               >
                 <ArrowRightLeft className="w-3.5 h-3.5" />
-                <span>Case Retrieval (3D Block → Form)</span>
+                <span>Case Retrieval</span>
               </button>
               <button
                 onClick={() => {
@@ -354,19 +325,19 @@ export const App: React.FC = () => {
                     setQueryMode('sliders');
                   }
                 }}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-medium transition cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 font-medium transition cursor-pointer ${
                   queryMode === 'sliders'
-                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-[#111317] text-white font-semibold'
+                    : 'text-[#4E545C] hover:text-[#111317]'
                 }`}
               >
                 <Sliders className="w-3.5 h-3.5" />
-                <span>Metric-to-Form Synthesis (Sliders → Form)</span>
+                <span>Metric Sliders</span>
               </button>
             </div>
 
             <div className="flex items-center gap-1 flex-wrap">
-              <span className="text-[11px] text-slate-400 ml-1 mr-0.5">Paper Fig. 9 Cases:</span>
+              <span className="text-[11px] text-[#5E646C] ml-2 mr-1">Cases:</span>
               {meta.benchmarkCases.map((bc) => {
                 const isCurrent =
                   queryMode === 'block' && targetSampleIndex === bc.sampleIndex;
@@ -375,12 +346,10 @@ export const App: React.FC = () => {
                     key={bc.caseNum}
                     onClick={() => selectTargetBlock(bc.sampleIndex)}
                     title={`${bc.title}\n${bc.desc}`}
-                    className={`px-2 py-0.5 rounded text-xs font-medium border transition cursor-pointer ${
+                    className={`px-2 py-0.5 text-xs font-medium border transition cursor-pointer ${
                       isCurrent
-                        ? isAutoCarousel
-                          ? 'bg-sky-500/25 border-sky-400 text-sky-200 font-semibold animate-pulse'
-                          : 'bg-rose-500/25 border-rose-400 text-rose-200 font-semibold'
-                        : 'bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-600'
+                        ? 'bg-[#111317] border-[#111317] text-white font-semibold'
+                        : 'border-[#111317]/25 text-[#3A3F47] hover:border-[#111317]'
                     }`}
                   >
                     C{bc.caseNum}
@@ -390,15 +359,14 @@ export const App: React.FC = () => {
               {!isAutoCarousel ? (
                 <button
                   onClick={resumeAutoCarousel}
-                  title="Resume 9-Case Auto Showcase"
-                  className="ml-1 inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] bg-slate-900 hover:bg-slate-800 border border-slate-700 text-sky-300 transition cursor-pointer"
+                  className="ml-1 inline-flex items-center gap-1 px-2 py-0.5 text-[11px] border border-[#111317]/30 text-[#111317] hover:bg-[#111317] hover:text-white transition cursor-pointer"
                 >
                   <Play className="w-2.5 h-2.5 fill-current" />
                   <span>Auto 9 Cases</span>
                 </button>
               ) : (
-                <span className="ml-1 px-2 py-0.5 rounded text-[10px] bg-sky-500/15 border border-sky-500/30 text-sky-300">
-                  Auto-cycling 1–9 (click any to lock)
+                <span className="ml-1 px-2 py-0.5 text-[10px] border border-[#111317]/25 text-[#4E545C]">
+                  Auto-cycling 1–9
                 </span>
               )}
             </div>
@@ -406,54 +374,51 @@ export const App: React.FC = () => {
 
           <div className="flex items-center gap-2">
             <form onSubmit={handleSearchAoi} className="relative flex items-center">
-              <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5" />
+              <Search className="w-3.5 h-3.5 text-[#5E646C] absolute left-2.5" />
               <input
                 type="text"
                 value={aoiSearchInput}
                 onChange={(e) => setAoiSearchInput(e.target.value)}
                 placeholder="Jump AOI # (0–14503)"
-                className="pl-8 pr-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-200 placeholder:text-slate-500 w-44 focus:outline-none focus:border-sky-500"
+                className="pl-8 pr-2.5 py-1 bg-[#DCE0E5] border border-[#111317]/28 text-xs text-[#111317] placeholder:text-[#6E747C] w-44 focus:outline-none focus:border-[#111317]"
               />
             </form>
             <button
               onClick={() =>
                 selectTargetBlock(Math.floor(Math.random() * meta.numBlocks))
               }
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs text-slate-300 hover:text-white transition cursor-pointer"
-              title="Pick a Random NYC Block"
+              className="inline-flex items-center gap-1 px-2.5 py-1 border border-[#111317]/28 text-xs text-[#111317] hover:bg-[#111317] hover:text-white transition cursor-pointer"
             >
-              <Dices className="w-3.5 h-3.5 text-sky-400" />
+              <Dices className="w-3.5 h-3.5" />
               <span>Random</span>
             </button>
           </div>
         </div>
       </div>
 
-      {/* Main Content Container */}
-      <main className="max-w-[1600px] w-full mx-auto px-4 lg:px-6 py-5 space-y-5 flex-1">
+      {/* Main Workbench Content */}
+      <main className="max-w-[1600px] w-full mx-auto px-5 lg:px-8 py-5 space-y-5 flex-1">
         {queryMode === 'sliders' && (
-          <section className="rounded-xl border border-emerald-500/30 bg-emerald-950/10 p-4 space-y-3">
+          <section className="border border-[#111317]/25 bg-[#D6DAE0]/65 p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 className="text-xs font-semibold uppercase tracking-wider text-emerald-300">
-                  Interactive Metric-to-Form Target Designer (Active SOM: {metricSetId})
-                </h2>
-                <p className="text-xs text-slate-400">
-                  Adjust target morphology metrics below. Highlighted sliders feed into the active SOM model to retrieve matching real-world 3D urban forms in real time.
-                </p>
-              </div>
+              <h2 className="text-xs font-bold uppercase tracking-wider text-[#111317]">
+                Metric-to-Form Target Designer (Active SOM: {metricSetId})
+              </h2>
               <button
                 onClick={() => setCustomMetrics(engine.getBlockMetrics(targetSampleIndex))}
-                className="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs text-slate-300 cursor-pointer"
+                className="px-2.5 py-1 border border-[#111317]/30 text-xs text-[#111317] hover:bg-[#111317] hover:text-white cursor-pointer"
               >
                 Reset to AOI #{meta.aoiIds[targetSampleIndex]}
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-3">
               {meta.indicators.map((ind) => {
                 const usedInSet = activeFeatureSet.has(ind.index);
                 const val = customMetrics[ind.index];
+                const minV = ind.p01;
+                const maxV = ind.p99;
+                const pct = Math.max(0, Math.min(100, ((val - minV) / (maxV - minV)) * 100));
                 const step =
                   ind.id === 'BA'
                     ? 500
@@ -465,45 +430,53 @@ export const App: React.FC = () => {
                 return (
                   <div
                     key={ind.id}
-                    className={`p-2.5 rounded-lg border transition ${
+                    className={`p-2.5 border transition ${
                       usedInSet
-                        ? 'bg-slate-900/90 border-emerald-500/45 shadow-sm'
-                        : 'bg-slate-950/50 border-slate-800/60 opacity-55'
+                        ? 'bg-[#DCE0E5] border-[#111317]/40'
+                        : 'bg-transparent border-[#111317]/15 opacity-55'
                     }`}
                   >
-                    <div className="flex items-center justify-between text-xs mb-1">
-                      <span className="font-semibold text-slate-200" title={ind.desc}>
+                    <div className="flex items-center justify-between text-xs mb-2">
+                      <span className="font-semibold text-[#111317]" title={ind.desc}>
                         {ind.id}
                       </span>
-                      <span className="font-mono text-emerald-300 font-semibold">
+                      <span className="font-mono font-semibold text-[#111317]">
                         {ind.id === 'BA' || ind.id === 'NOB'
                           ? Math.round(val)
                           : val.toFixed(2)}
                         {ind.unit !== '-' && ind.unit !== 'count' ? ` ${ind.unit}` : ''}
                       </span>
                     </div>
-                    <input
-                      type="range"
-                      min={ind.p01}
-                      max={ind.p99}
-                      step={step}
-                      value={Math.max(ind.p01, Math.min(ind.p99, val))}
-                      onChange={(e) => {
-                        const next = [...customMetrics];
-                        next[ind.index] = parseFloat(e.target.value);
-                        setCustomMetrics(next);
-                        const topRes = engine.retrieveByCustomMetrics(
-                          next,
-                          metricSetId,
-                          retrievalMethod,
-                          1
-                        );
-                        if (topRes.items[0]) {
-                          setInspectedSampleIndex(topRes.items[0].sampleIndex);
-                        }
-                      }}
-                      className="w-full accent-emerald-400 cursor-pointer h-1.5 bg-slate-800 rounded-lg"
-                    />
+                    <div className="relative h-3 flex items-center">
+                      <div className="w-full h-[1px] bg-[#111317]/30 relative">
+                        <div
+                          style={{ left: `calc(${pct}% - 7px)` }}
+                          className="absolute -top-[1.5px] w-3.5 h-[3.5px] bg-[#111317]"
+                        />
+                      </div>
+                      <input
+                        type="range"
+                        min={minV}
+                        max={maxV}
+                        step={step}
+                        value={Math.max(minV, Math.min(maxV, val))}
+                        onChange={(e) => {
+                          const next = [...customMetrics];
+                          next[ind.index] = parseFloat(e.target.value);
+                          setCustomMetrics(next);
+                          const topRes = engine.retrieveByCustomMetrics(
+                            next,
+                            metricSetId,
+                            retrievalMethod,
+                            1
+                          );
+                          if (topRes.items[0]) {
+                            setInspectedSampleIndex(topRes.items[0].sampleIndex);
+                          }
+                        }}
+                        className="absolute inset-0 w-full opacity-0 cursor-pointer"
+                      />
+                    </div>
                   </div>
                 );
               })}
@@ -511,19 +484,18 @@ export const App: React.FC = () => {
           </section>
         )}
 
-        {/* Top Split: Left Interactive 3D Studio & Metrics | Right 10x10 SOM Topology Explorer */}
         <section className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
           <div className="xl:col-span-5 flex flex-col gap-3">
             {activeCase && (
-              <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 flex items-start justify-between gap-2">
+              <div className="border border-[#111317]/28 bg-[#DCE0E5]/75 px-3.5 py-2.5 flex items-start justify-between gap-2">
                 <div>
-                  <div className="text-xs font-semibold text-rose-200">{activeCase.title}</div>
-                  <div className="text-[11px] text-slate-300 mt-0.5">{activeCase.desc}</div>
+                  <div className="text-xs font-bold text-[#111317]">{activeCase.title}</div>
+                  <div className="text-[11px] text-[#4E545C] mt-0.5">{activeCase.desc}</div>
                 </div>
                 {inspectedSampleIndex !== targetSampleIndex && (
                   <button
                     onClick={() => inspectBlock(targetSampleIndex)}
-                    className="shrink-0 px-2 py-1 rounded bg-rose-500/25 border border-rose-400/50 text-[11px] text-rose-200 hover:bg-rose-500/40 cursor-pointer"
+                    className="shrink-0 px-2 py-1 bg-[#111317] text-[11px] text-white cursor-pointer"
                   >
                     View Target 3D
                   </button>
@@ -537,21 +509,21 @@ export const App: React.FC = () => {
                 metrics15d={inspectedMetrics}
                 titleBadge={
                   isAutoCarousel && activeCase
-                    ? `AUTO SHOWCASE · CASE ${activeCase.caseNum}/9`
+                    ? `CASE ${activeCase.caseNum}/9`
                     : queryMode === 'block' && inspectedSampleIndex === targetSampleIndex
-                      ? 'TARGET BLOCK'
-                      : 'INSPECTING RETRIEVED'
+                      ? 'TARGET'
+                      : 'INSPECTING'
                 }
               />
             </div>
 
-            <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-3">
+            <div className="border border-[#111317]/22 bg-[#D6DAE0]/55 p-3">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-semibold text-slate-200">
+                <span className="text-xs font-bold text-[#111317]">
                   15 Morphology Metrics — AOI #{meta.aoiIds[inspectedSampleIndex]}
                 </span>
-                <span className="text-[10px] text-sky-400">
-                  Highlighted = active in {metricSetId}
+                <span className="text-[10px] text-[#4E545C]">
+                  Active in {metricSetId}
                 </span>
               </div>
               <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
@@ -564,17 +536,14 @@ export const App: React.FC = () => {
                     <div
                       key={ind.id}
                       title={`${ind.name}: ${ind.desc}`}
-                      className={`px-2 py-1.5 rounded-lg border text-[11px] ${
+                      className={`px-2 py-1.5 border text-[11px] ${
                         active
-                          ? 'bg-sky-500/10 border-sky-500/35 text-slate-100'
-                          : 'bg-slate-950/60 border-slate-800/80 text-slate-400'
+                          ? 'bg-[#111317] border-[#111317] text-white'
+                          : 'bg-transparent border-[#111317]/18 text-[#4E545C]'
                       }`}
                     >
                       <div className="flex items-center justify-between">
-                        <span className={`font-semibold ${active ? 'text-sky-300' : 'text-slate-400'}`}>
-                          {ind.id}
-                        </span>
-                        <span className="text-[9px] text-slate-500">{ind.category.slice(0, 5)}</span>
+                        <span className="font-semibold">{ind.id}</span>
                       </div>
                       <div className="font-mono font-semibold text-xs mt-0.5">
                         {ind.id === 'BA' || ind.id === 'NOB'
@@ -582,7 +551,7 @@ export const App: React.FC = () => {
                           : val.toFixed(2)}
                       </div>
                       {showDiff && (
-                        <div className="text-[9px] font-mono text-slate-500">
+                        <div className={`text-[9px] font-mono ${active ? 'text-white/70' : 'text-[#6E747C]'}`}>
                           Tgt:{' '}
                           {ind.id === 'BA' || ind.id === 'NOB'
                             ? Math.round(tVal).toLocaleString()
@@ -611,7 +580,6 @@ export const App: React.FC = () => {
           </div>
         </section>
 
-        {/* Middle Section: Step 3 Context-Based SOMEncoding Visualizer */}
         <SomEncodingVisualizer
           featureIds={activeSom.featureIds}
           normalizedVector={activeRetrieval.normalizedVector}
@@ -622,36 +590,30 @@ export const App: React.FC = () => {
           onSelectSample={(sIdx) => inspectBlock(sIdx)}
         />
 
-        {/* Bottom Split: Left Retrieved 3D Urban Forms Gallery | Right NYC Spatial Map */}
         <section className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-          <div className="xl:col-span-8 rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-4">
+          <div className="xl:col-span-8 border border-[#111317]/22 bg-[#D6DAE0]/55 p-4 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 className="text-sm font-semibold text-white">
-                  {compareAllSets
-                    ? 'Step 4: Comparative 3D Retrieval Across All 4 Morphology Metric Sets (Paper Figs. 10–13)'
-                    : `Step 4: Top Similar 3D City Blocks Retrieved via ${metricSetId}`}
-                </h2>
-                <p className="text-xs text-slate-400 mt-0.5">
-                  Ranked by Euclidean distance in 100D SOMEncoding space (smaller distance = higher morphological similarity).
-                </p>
-              </div>
+              <h2 className="text-xs font-bold uppercase tracking-wider text-[#111317]">
+                {compareAllSets
+                  ? 'Step 4 · Comparative 3D Retrieval Across All 4 Metric Sets (Figs. 10–13)'
+                  : `Step 4 · Top Similar 3D City Blocks Retrieved via ${metricSetId}`}
+              </h2>
 
-              <div className="inline-flex rounded-lg bg-slate-950 p-0.5 border border-slate-800 text-[11px]">
+              <div className="inline-flex border border-[#111317]/28 text-[11px]">
                 {(
                   [
-                    ['somEncoding', 'SOMEncoding (Proposed)'],
-                    ['directFeature', 'Direct Feature ED'],
-                    ['bmuOnly', 'Same-BMU Only'],
+                    ['somEncoding', 'SOMEncoding'],
+                    ['directFeature', 'Direct ED'],
+                    ['bmuOnly', 'Same-BMU'],
                   ] as [RetrievalMethod, string][]
                 ).map(([m, label]) => (
                   <button
                     key={m}
                     onClick={() => setRetrievalMethod(m)}
-                    className={`px-2.5 py-1 rounded-md font-medium transition cursor-pointer ${
+                    className={`px-2.5 py-1 font-medium transition cursor-pointer ${
                       retrievalMethod === m
-                        ? 'bg-sky-500/25 text-sky-300 border border-sky-500/40'
-                        : 'text-slate-400 hover:text-white'
+                        ? 'bg-[#111317] text-white font-semibold'
+                        : 'text-[#4E545C] hover:text-[#111317]'
                     }`}
                   >
                     {label}
@@ -669,36 +631,38 @@ export const App: React.FC = () => {
                     <div
                       key={item.sampleIndex}
                       onClick={() => inspectBlock(item.sampleIndex)}
-                      className={`group rounded-xl border p-2.5 flex flex-col items-center transition cursor-pointer ${
+                      className={`border p-2.5 flex flex-col items-center transition cursor-pointer ${
                         isInspected
-                          ? 'bg-sky-500/15 border-sky-400 shadow-lg shadow-sky-500/10'
-                          : 'bg-slate-950/70 border-slate-800 hover:border-slate-600'
+                          ? 'bg-[#111317] text-white border-[#111317]'
+                          : 'bg-[#DCE0E5]/65 text-[#111317] border-[#111317]/22 hover:border-[#111317]'
                       }`}
                     >
-                      <div className="w-full flex items-center justify-between text-[10px] mb-1">
-                        <span className="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 font-bold font-mono">
-                          #{item.rank}
-                        </span>
-                        <span className="font-mono text-emerald-300">
+                      <div className="w-full flex items-center justify-between text-[10px] font-mono mb-1">
+                        <span className="font-bold">#{item.rank}</span>
+                        <span className={isInspected ? 'text-white/75' : 'text-[#4E545C]'}>
                           d = {item.distance.toFixed(3)}
                         </span>
                       </div>
 
                       <BlockIsoPreview
                         sampleIndex={item.sampleIndex}
-                        size={128}
-                        colorMode="height"
-                        darkBg={true}
+                        size={124}
+                        colorMode="wireframe"
+                        darkBg={isInspected}
                       />
 
-                      <div className="w-full mt-2 pt-2 border-t border-slate-800/80 text-[11px]">
-                        <div className="flex items-center justify-between font-medium text-slate-200">
+                      <div
+                        className={`w-full mt-2 pt-2 border-t text-[11px] ${
+                          isInspected ? 'border-white/20' : 'border-[#111317]/15'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between font-semibold">
                           <span>AOI #{item.aoiId}</span>
-                          <span className="text-[10px] font-mono text-slate-400">
-                            BMU ({Math.floor(item.bmu / 10)},{item.bmu % 10})
+                          <span className="text-[10px] font-mono opacity-75">
+                            ({Math.floor(item.bmu / 10)},{item.bmu % 10})
                           </span>
                         </div>
-                        <div className="flex items-center justify-between text-[10px] text-slate-400 font-mono mt-0.5">
+                        <div className="flex items-center justify-between text-[10px] opacity-75 font-mono mt-0.5">
                           <span>FAR {m[2].toFixed(2)}</span>
                           <span>WAH {m[6].toFixed(0)}m</span>
                           <span>{Math.round(m[9])}b</span>
@@ -709,7 +673,11 @@ export const App: React.FC = () => {
                               e.stopPropagation();
                               inspectBlock(item.sampleIndex);
                             }}
-                            className="flex-1 inline-flex items-center justify-center gap-1 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-slate-200 cursor-pointer"
+                            className={`flex-1 inline-flex items-center justify-center gap-1 py-1 text-[10px] border cursor-pointer ${
+                              isInspected
+                                ? 'border-white/30 hover:bg-white hover:text-[#111317]'
+                                : 'border-[#111317]/25 hover:bg-[#111317] hover:text-white'
+                            }`}
                           >
                             <Eye className="w-3 h-3" />
                             <span>3D</span>
@@ -719,7 +687,11 @@ export const App: React.FC = () => {
                               e.stopPropagation();
                               selectTargetBlock(item.sampleIndex);
                             }}
-                            className="flex-1 inline-flex items-center justify-center gap-1 py-1 rounded bg-slate-800 hover:bg-rose-500/30 text-[10px] text-slate-300 hover:text-rose-200 cursor-pointer"
+                            className={`flex-1 inline-flex items-center justify-center gap-1 py-1 text-[10px] border cursor-pointer ${
+                              isInspected
+                                ? 'border-white/30 hover:bg-white hover:text-[#111317]'
+                                : 'border-[#111317]/25 hover:bg-[#111317] hover:text-white'
+                            }`}
                           >
                             <Target className="w-3 h-3" />
                             <span>Target</span>
@@ -737,34 +709,32 @@ export const App: React.FC = () => {
                   return (
                     <div
                       key={resp.metricSetId}
-                      className="rounded-xl bg-slate-950/75 border border-slate-800 p-3"
+                      className="bg-[#DCE0E5]/70 border border-[#111317]/20 p-3"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-bold text-sky-300">{sm.id}</span>
-                          <span className="text-[11px] font-mono text-slate-400">
+                          <span className="text-xs font-bold text-[#111317]">{sm.id}</span>
+                          <span className="text-[11px] font-mono text-[#4E545C]">
                             [{sm.featureIds.join(', ')}]
                           </span>
                         </div>
-                        <span className="text-[10px] text-slate-500">{sm.paperSource}</span>
+                        <span className="text-[10px] text-[#5E646C]">{sm.paperSource}</span>
                       </div>
 
                       <div className="grid grid-cols-2 sm:grid-cols-6 gap-2 items-center">
                         {queryMode === 'block' && (
                           <div
                             onClick={() => inspectBlock(targetSampleIndex)}
-                            className="rounded-lg bg-rose-500/10 border border-rose-500/40 p-2 flex flex-col items-center cursor-pointer"
+                            className="bg-[#111317] text-white p-2 flex flex-col items-center cursor-pointer"
                           >
-                            <span className="text-[10px] font-bold text-rose-300 mb-0.5">
-                              TARGET
-                            </span>
+                            <span className="text-[10px] font-bold mb-0.5">TARGET</span>
                             <BlockIsoPreview
                               sampleIndex={targetSampleIndex}
-                              size={88}
-                              colorMode="studio"
+                              size={84}
+                              colorMode="wireframe"
                               darkBg={true}
                             />
-                            <span className="text-[10px] font-mono text-rose-200 mt-1">
+                            <span className="text-[10px] font-mono mt-1">
                               AOI #{meta.aoiIds[targetSampleIndex]}
                             </span>
                           </div>
@@ -776,22 +746,22 @@ export const App: React.FC = () => {
                             <div
                               key={item.sampleIndex}
                               onClick={() => inspectBlock(item.sampleIndex)}
-                              className={`rounded-lg border p-2 flex flex-col items-center transition cursor-pointer ${
+                              className={`border p-2 flex flex-col items-center transition cursor-pointer ${
                                 isInspected
-                                  ? 'bg-sky-500/15 border-sky-400'
-                                  : 'bg-slate-900/70 border-slate-800 hover:border-slate-600'
+                                  ? 'bg-[#111317] text-white border-[#111317]'
+                                  : 'bg-transparent text-[#111317] border-[#111317]/25 hover:border-[#111317]'
                               }`}
                             >
-                              <span className="text-[10px] font-mono text-emerald-300 mb-0.5">
+                              <span className="text-[10px] font-mono opacity-80 mb-0.5">
                                 d: {item.distance.toFixed(3)}
                               </span>
                               <BlockIsoPreview
                                 sampleIndex={item.sampleIndex}
-                                size={88}
-                                colorMode="studio"
-                                darkBg={true}
+                                size={84}
+                                colorMode="wireframe"
+                                darkBg={isInspected}
                               />
-                              <span className="text-[10px] font-mono text-slate-300 mt-1">
+                              <span className="text-[10px] font-mono mt-1">
                                 #{item.rank} AOI {item.aoiId}
                               </span>
                             </div>
@@ -821,17 +791,16 @@ export const App: React.FC = () => {
         </section>
       </main>
 
-      {/* Academic Citation Footer */}
-      <footer className="border-t border-slate-800/80 bg-slate-950/90 px-4 lg:px-6 py-4 text-xs text-slate-400">
+      <footer className="border-t border-[#111317]/15 px-5 lg:px-8 py-4 text-xs text-[#4E545C]">
         <div className="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
           <div>
-            <span className="text-slate-300 font-medium">Citation:</span> Cai, C., Li, B., Zhang,
+            <span className="text-[#111317] font-semibold">Citation:</span> Cai, C., Li, B., Zhang,
             Q., Wang, X., Biljecki, F., &amp; Herthogs, P. (2025). Bi-directional mapping of
             morphology metrics and 3D city blocks for enhanced characterisation and generation of
             urban form. <em>Sustainable Cities and Society</em>, 129, 106441.
           </div>
-          <div className="text-slate-500">
-            Future Cities Lab Global (Singapore-ETH Centre) · Southeast University · ETH Zürich · NUS
+          <div className="text-[#5E646C]">
+            Future Cities Lab Global · Southeast University · ETH Zürich · NUS
           </div>
         </div>
       </footer>

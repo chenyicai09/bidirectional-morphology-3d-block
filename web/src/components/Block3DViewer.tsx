@@ -6,32 +6,32 @@ import { Download, Layers, Palette, RotateCcw, RefreshCw } from 'lucide-react';
 import { blockStore, triggerObjDownload } from '../lib/blockStore';
 import type { BlockGeometryData } from '../types';
 
+export type StudioRenderStyle = 'wireframe' | 'studio' | 'height';
+
 interface Block3DViewerProps {
   sampleIndex: number;
   metrics15d?: number[];
   titleBadge?: string;
+  /** Frameless floating hero mode (transparent background, turntable arc & XYZ gizmo, no border card) */
+  framelessTurntable?: boolean;
+  renderStyleOverride?: StudioRenderStyle;
+  autoRotateOverride?: boolean;
 }
 
-function getHeightRgb(h: number): [number, number, number] {
-  if (h < 15) {
-    const t = Math.min(1, h / 15);
-    return [(90 + t * 25) / 255, (155 + t * 50) / 255, (235 - t * 20) / 255];
-  } else if (h < 50) {
-    const t = (h - 15) / 35;
-    return [(75 + t * 155) / 255, (200 - t * 15) / 255, (190 - t * 110) / 255];
-  } else {
-    const t = Math.min(1, (h - 50) / 80);
-    return [(240 + t * 15) / 255, (175 - t * 75) / 255, (75 - t * 30) / 255];
-  }
+function getArchitecturalHeightRgb(h: number): [number, number, number] {
+  // Refined architectural monochrome/charcoal-to-alabaster gradient
+  const t = Math.max(0, Math.min(1, h / 70));
+  const v = 0.92 - t * 0.56; // Taller towers -> deeper architectural charcoal
+  return [v, v + 0.01, v + 0.025];
 }
 
 function buildExtrudedBlockGroup(
   block: BlockGeometryData,
-  colorMode: 'studio' | 'height'
+  style: StudioRenderStyle
 ): THREE.Group {
   const group = new THREE.Group();
 
-  // 1. Ground AOI Block Plate
+  // 1. Soft Ground Block Footprint Plate & Ink Outline
   for (const ring of block.aoiRings) {
     if (ring.length < 3) continue;
     const flat: number[] = [];
@@ -50,27 +50,31 @@ function buildExtrudedBlockGroup(
     const gGeo = new THREE.BufferGeometry();
     gGeo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     gGeo.computeVertexNormals();
-    const gMat = new THREE.MeshStandardMaterial({
-      color: 0x1e293b,
-      roughness: 0.9,
-      metalness: 0.05,
+    const gMat = new THREE.MeshBasicMaterial({
+      color: 0x111317,
+      transparent: true,
+      opacity: style === 'wireframe' ? 0.055 : 0.09,
       side: THREE.DoubleSide,
+      depthWrite: false,
     });
-    const gMesh = new THREE.Mesh(gGeo, gMat);
-    gMesh.receiveShadow = true;
-    group.add(gMesh);
+    group.add(new THREE.Mesh(gGeo, gMat));
 
-    const linePts = ring.map(([x, y]) => new THREE.Vector3(x, 0.25, -y));
+    const linePts = ring.map(([x, y]) => new THREE.Vector3(x, 0.22, -y));
     linePts.push(linePts[0].clone());
     const lGeo = new THREE.BufferGeometry().setFromPoints(linePts);
-    const lMat = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.7 });
+    const lMat = new THREE.LineBasicMaterial({
+      color: 0x111317,
+      transparent: true,
+      opacity: 0.55,
+    });
     group.add(new THREE.Line(lGeo, lMat));
   }
 
-  // 2. Combined Buildings Mesh
+  // 2. Combined Buildings Mesh + Crisp Ink-Black Architectural Edges
   const positions: number[] = [];
   const colors: number[] = [];
   const edgePositions: number[] = [];
+  const hiddenEdgePositions: number[] = [];
 
   const pushTri = (
     ax: number,
@@ -105,7 +109,7 @@ function buildExtrudedBlockGroup(
     if (allPts.length < 3) continue;
 
     const rgb: [number, number, number] =
-      colorMode === 'height' ? getHeightRgb(h) : [0.93, 0.95, 0.98];
+      style === 'height' ? getArchitecturalHeightRgb(h) : [0.95, 0.96, 0.97];
 
     const tris = earcut(flat, holeIdx.length > 0 ? holeIdx : undefined, 2);
     for (let t = 0; t < tris.length; t += 3) {
@@ -148,9 +152,9 @@ function buildExtrudedBlockGroup(
           pushTri(x0, 0, z0, x0, h, z0, x1, h, z1, rgb);
         }
 
-        edgePositions.push(x0, h + 0.05, z0, x1, h + 0.05, z1);
-        edgePositions.push(x0, 0.1, z0, x1, 0.1, z1);
-        edgePositions.push(x0, 0.1, z0, x0, h + 0.05, z0);
+        edgePositions.push(x0, h + 0.06, z0, x1, h + 0.06, z1);
+        edgePositions.push(x0, 0.1, z0, x0, h + 0.06, z0);
+        hiddenEdgePositions.push(x0, 0.1, z0, x1, 0.1, z1);
       }
     }
   }
@@ -161,25 +165,49 @@ function buildExtrudedBlockGroup(
     bGeo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
     bGeo.computeVertexNormals();
 
-    const bMat = new THREE.MeshStandardMaterial({
-      vertexColors: true,
-      roughness: 0.62,
-      metalness: 0.08,
-      side: THREE.DoubleSide,
-    });
+    const bMat =
+      style === 'wireframe'
+        ? new THREE.MeshPhysicalMaterial({
+            color: 0xf4f6f9,
+            roughness: 0.35,
+            metalness: 0.02,
+            transparent: true,
+            opacity: 0.36,
+            depthWrite: false,
+            side: THREE.DoubleSide,
+          })
+        : new THREE.MeshStandardMaterial({
+            vertexColors: true,
+            roughness: 0.72,
+            metalness: 0.04,
+            side: THREE.DoubleSide,
+          });
     const bMesh = new THREE.Mesh(bGeo, bMat);
     bMesh.castShadow = true;
     bMesh.receiveShadow = true;
     group.add(bMesh);
   }
 
+  // Faint x-ray base edges (just like the faint inner cube lines in the reference image!)
+  if (hiddenEdgePositions.length > 0) {
+    const hGeo = new THREE.BufferGeometry();
+    hGeo.setAttribute('position', new THREE.Float32BufferAttribute(hiddenEdgePositions, 3));
+    const hMat = new THREE.LineBasicMaterial({
+      color: 0x111317,
+      transparent: true,
+      opacity: style === 'wireframe' ? 0.24 : 0.35,
+    });
+    group.add(new THREE.LineSegments(hGeo, hMat));
+  }
+
+  // Crisp ink-black primary architectural edges
   if (edgePositions.length > 0) {
     const eGeo = new THREE.BufferGeometry();
     eGeo.setAttribute('position', new THREE.Float32BufferAttribute(edgePositions, 3));
     const eMat = new THREE.LineBasicMaterial({
-      color: colorMode === 'studio' ? 0x334155 : 0x0f172a,
+      color: 0x111317,
       transparent: true,
-      opacity: 0.42,
+      opacity: style === 'wireframe' ? 0.92 : 0.78,
     });
     group.add(new THREE.LineSegments(eGeo, eMat));
   }
@@ -191,13 +219,20 @@ export const Block3DViewer: React.FC<Block3DViewerProps> = ({
   sampleIndex,
   metrics15d,
   titleBadge,
+  framelessTurntable = false,
+  renderStyleOverride,
+  autoRotateOverride,
 }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [block, setBlock] = useState<BlockGeometryData | undefined>(() =>
     blockStore.get(sampleIndex)
   );
-  const [colorMode, setColorMode] = useState<'studio' | 'height'>('height');
+  const [renderStyle, setRenderStyle] = useState<StudioRenderStyle>('wireframe');
   const [autoRotate, setAutoRotate] = useState<boolean>(true);
+  const [azimuthDeg, setAzimuthDeg] = useState<number>(35);
+
+  const effectiveStyle = renderStyleOverride ?? renderStyle;
+  const effectiveRotate = autoRotateOverride ?? autoRotate;
 
   const sceneRef = useRef<{
     scene: THREE.Scene;
@@ -223,39 +258,34 @@ export const Block3DViewer: React.FC<Block3DViewerProps> = ({
     if (!container) return;
 
     const width = container.clientWidth || 480;
-    const height = container.clientHeight || 340;
+    const height = container.clientHeight || 360;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x090d16);
 
-    const camera = new THREE.PerspectiveCamera(38, width / height, 1, 15000);
-    camera.position.set(220, 190, 220);
+    const camera = new THREE.PerspectiveCamera(35, width / height, 1, 15000);
+    camera.position.set(220, 185, 220);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true,
+      powerPreference: 'high-performance',
+    });
+    renderer.setClearColor(0x000000, 0);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(width, height);
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
 
-    const hemiLight = new THREE.HemisphereLight(0xe2e8f0, 0x1e293b, 1.05);
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x9ca3af, 1.25);
     scene.add(hemiLight);
 
-    const dirLight = new THREE.DirectionalLight(0xffffff, 1.45);
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.15);
     dirLight.position.set(260, 420, 180);
-    dirLight.castShadow = true;
-    dirLight.shadow.mapSize.width = 1024;
-    dirLight.shadow.mapSize.height = 1024;
     scene.add(dirLight);
 
-    const fillLight = new THREE.DirectionalLight(0x7dd3fc, 0.4);
+    const fillLight = new THREE.DirectionalLight(0xd1d5db, 0.45);
     fillLight.position.set(-240, 160, -200);
     scene.add(fillLight);
-
-    const grid = new THREE.GridHelper(1200, 30, 0x1e293b, 0x111827);
-    grid.position.y = -0.2;
-    scene.add(grid);
 
     const modelRoot = new THREE.Group();
     scene.add(modelRoot);
@@ -264,16 +294,23 @@ export const Block3DViewer: React.FC<Block3DViewerProps> = ({
     controls.enableDamping = true;
     controls.dampingFactor = 0.07;
     controls.autoRotate = true;
-    controls.autoRotateSpeed = 1.1;
-    controls.maxPolarAngle = Math.PI * 0.485;
+    controls.autoRotateSpeed = 0.95;
+    controls.maxPolarAngle = Math.PI * 0.47;
 
     sceneRef.current = { scene, camera, controls, modelRoot };
 
     let frameId = 0;
+    let tick = 0;
     const animate = () => {
       frameId = requestAnimationFrame(animate);
       controls.update();
       renderer.render(scene, camera);
+      tick++;
+      if (tick % 4 === 0) {
+        const rad = controls.getAzimuthalAngle();
+        const deg = Math.round((((rad * 180) / Math.PI) % 360 + 360) % 360);
+        setAzimuthDeg(deg);
+      }
     };
     animate();
 
@@ -301,9 +338,9 @@ export const Block3DViewer: React.FC<Block3DViewerProps> = ({
 
   useEffect(() => {
     if (sceneRef.current) {
-      sceneRef.current.controls.autoRotate = autoRotate;
+      sceneRef.current.controls.autoRotate = effectiveRotate;
     }
-  }, [autoRotate]);
+  }, [effectiveRotate]);
 
   useEffect(() => {
     const ctx = sceneRef.current;
@@ -314,41 +351,117 @@ export const Block3DViewer: React.FC<Block3DViewerProps> = ({
       ctx.modelRoot.remove(child);
     }
 
-    const meshGroup = buildExtrudedBlockGroup(block, colorMode);
+    const meshGroup = buildExtrudedBlockGroup(block, effectiveStyle);
     ctx.modelRoot.add(meshGroup);
 
-    const r = Math.max(block.radiusMeters * 1.65, block.maxHeightMeters * 1.4, 85);
-    ctx.camera.position.set(r * 0.92, r * 0.78, r * 0.92);
-    ctx.controls.target.set(0, Math.min(block.maxHeightMeters * 0.25, 25), 0);
+    const r = Math.max(block.radiusMeters * 1.62, block.maxHeightMeters * 1.4, 85);
+    ctx.camera.position.set(r * 0.92, r * 0.74, r * 0.92);
+    ctx.controls.target.set(0, Math.min(block.maxHeightMeters * 0.24, 24), 0);
     ctx.controls.update();
-  }, [block, colorMode]);
+  }, [block, effectiveStyle]);
 
   const resetCamera = () => {
     const ctx = sceneRef.current;
     if (!ctx || !block) return;
-    const r = Math.max(block.radiusMeters * 1.65, block.maxHeightMeters * 1.4, 85);
-    ctx.camera.position.set(r * 0.92, r * 0.78, r * 0.92);
-    ctx.controls.target.set(0, Math.min(block.maxHeightMeters * 0.25, 25), 0);
+    const r = Math.max(block.radiusMeters * 1.62, block.maxHeightMeters * 1.4, 85);
+    ctx.camera.position.set(r * 0.92, r * 0.74, r * 0.92);
+    ctx.controls.target.set(0, Math.min(block.maxHeightMeters * 0.24, 24), 0);
     ctx.controls.update();
   };
 
+  if (framelessTurntable) {
+    // Compute rotating active segment along bottom turntable ellipse arc
+    const arcCenterDeg = 90 + Math.sin((azimuthDeg * Math.PI) / 180) * 32;
+    const a0 = ((arcCenterDeg - 13) * Math.PI) / 180;
+    const a1 = ((arcCenterDeg + 13) * Math.PI) / 180;
+    const rx = 200,
+      ry = 58,
+      cx = 230,
+      cy = 62;
+    const x0 = cx + rx * Math.cos(a0);
+    const y0 = cy + ry * Math.sin(a0);
+    const x1 = cx + rx * Math.cos(a1);
+    const y1 = cy + ry * Math.sin(a1);
+
+    return (
+      <div className="relative w-full h-full flex flex-col items-center justify-center select-none">
+        {/* Soft studio contact shadow beneath the floating 3D city block */}
+        <div
+          className="pointer-events-none absolute w-[54%] h-14 rounded-full blur-2xl opacity-30 bg-[#111317]"
+          style={{ bottom: '20%' }}
+        />
+
+        {/* Transparent Floating WebGL Canvas */}
+        <div
+          ref={mountRef}
+          className="w-full flex-1 min-h-[300px] z-10 cursor-grab active:cursor-grabbing"
+        />
+
+        {/* Reference-Image Homage: Thin Orbital Turntable Arc + Rotation 35° + XYZ Axis Gizmo */}
+        <div className="pointer-events-none relative w-full max-w-[460px] h-32 -mt-12 z-20 flex flex-col items-center">
+          <svg viewBox="0 0 460 130" className="w-full h-24 overflow-visible">
+            {/* Hairline full bottom orbital arc */}
+            <path
+              d={`M ${cx - rx} ${cy} A ${rx} ${ry} 0 0 0 ${cx + rx} ${cy}`}
+              fill="none"
+              stroke="rgba(17, 19, 23, 0.34)"
+              strokeWidth="1.15"
+            />
+            {/* Thick solid black active azimuth indicator segment */}
+            <path
+              d={`M ${x0.toFixed(1)} ${y0.toFixed(1)} A ${rx} ${ry} 0 0 0 ${x1.toFixed(1)} ${y1.toFixed(1)}`}
+              fill="none"
+              stroke="#111317"
+              strokeWidth="3.6"
+              strokeLinecap="butt"
+            />
+
+            {/* Miniature X-Y-Z Axis Gizmo (bottom-left of turntable, exact match to reference image!) */}
+            <g transform="translate(68, 115)">
+              <line x1="0" y1="0" x2="0" y2="-15" stroke="rgba(17,19,23,0.38)" strokeWidth="1.1" />
+              <line x1="0" y1="0" x2="-13" y2="8" stroke="rgba(17,19,23,0.38)" strokeWidth="1.1" />
+              <line x1="0" y1="0" x2="13" y2="8" stroke="#111317" strokeWidth="1.8" />
+              <circle cx="0" cy="0" r="1.8" fill="#111317" />
+              <text x="-3" y="-20" fontSize="9" fill="#6E747C" fontWeight="600">
+                Y
+              </text>
+              <text x="-23" y="13" fontSize="9" fill="#6E747C" fontWeight="600">
+                X
+              </text>
+              <text x="17" y="13" fontSize="9" fill="#111317" fontWeight="700">
+                Z
+              </text>
+            </g>
+          </svg>
+
+          <div className="mt-1 text-center">
+            <div className="text-[11px] font-medium text-[#6C727A] tracking-wide">Rotation</div>
+            <div className="text-2xl font-normal tracking-tight text-[#111317] leading-tight">
+              {azimuthDeg}°
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="relative w-full h-full min-h-[300px] rounded-xl overflow-hidden border border-slate-800 bg-[#090d16] flex flex-col">
+    <div className="relative w-full h-full min-h-[300px] overflow-hidden border border-[#111317]/20 bg-[#D2D6DC]/65 flex flex-col">
       <div className="absolute top-2.5 left-3 right-3 z-10 flex items-start justify-between gap-2 pointer-events-none">
-        <div className="bg-slate-900/85 backdrop-blur-md border border-slate-700/70 rounded-lg px-3 py-1.5 pointer-events-auto shadow-lg">
+        <div className="bg-[#DCE0E5]/90 backdrop-blur-md border border-[#111317]/20 px-3 py-1.5 pointer-events-auto">
           <div className="flex items-center gap-2">
             {titleBadge && (
-              <span className="px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded bg-sky-500/20 text-sky-300 border border-sky-500/30">
+              <span className="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-[#111317] text-white">
                 {titleBadge}
               </span>
             )}
-            <span className="text-xs font-semibold text-slate-100">
+            <span className="text-xs font-bold text-[#111317]">
               AOI #{block ? block.aoiId : '...'}
             </span>
-            <span className="text-[11px] text-slate-400">(Sample #{sampleIndex})</span>
+            <span className="text-[11px] text-[#5C626A]">(Sample #{sampleIndex})</span>
           </div>
           {block && (
-            <div className="text-[11px] text-slate-400 mt-0.5 flex flex-wrap gap-x-3">
+            <div className="text-[11px] text-[#4E545C] mt-0.5 flex flex-wrap gap-x-3 font-mono">
               <span>{block.buildings.length} bldgs</span>
               {metrics15d && (
                 <>
@@ -357,28 +470,32 @@ export const Block3DViewer: React.FC<Block3DViewerProps> = ({
                   <span>WAH {metrics15d[6].toFixed(1)}m</span>
                 </>
               )}
-              <span className="text-slate-500">
+              <span className="text-[#6E747C]">
                 {block.lat.toFixed(4)}°N, {Math.abs(block.lon).toFixed(4)}°W
               </span>
             </div>
           )}
         </div>
 
-        <div className="flex items-center gap-1.5 pointer-events-auto">
+        <div className="flex items-center gap-1 pointer-events-auto">
           <button
-            onClick={() => setColorMode((m) => (m === 'height' ? 'studio' : 'height'))}
-            title="Toggle Studio White / Height Color"
-            className="p-1.5 rounded-lg bg-slate-900/85 hover:bg-slate-800 border border-slate-700/70 text-slate-300 hover:text-white transition cursor-pointer"
+            onClick={() =>
+              setRenderStyle((m) =>
+                m === 'wireframe' ? 'studio' : m === 'studio' ? 'height' : 'wireframe'
+              )
+            }
+            title="Cycle Wireframe / Plaster / Height Tone"
+            className="p-1.5 bg-[#DCE0E5]/90 hover:bg-[#111317] hover:text-white border border-[#111317]/25 text-[#111317] transition cursor-pointer"
           >
             <Palette className="w-3.5 h-3.5" />
           </button>
           <button
             onClick={() => setAutoRotate((r) => !r)}
             title="Toggle Auto-Orbit"
-            className={`p-1.5 rounded-lg border transition cursor-pointer ${
-              autoRotate
-                ? 'bg-sky-500/20 border-sky-500/50 text-sky-300'
-                : 'bg-slate-900/85 border-slate-700/70 text-slate-400 hover:text-white'
+            className={`p-1.5 border transition cursor-pointer ${
+              effectiveRotate
+                ? 'bg-[#111317] border-[#111317] text-white'
+                : 'bg-[#DCE0E5]/90 border-[#111317]/25 text-[#111317] hover:bg-[#111317] hover:text-white'
             }`}
           >
             <RefreshCw className="w-3.5 h-3.5" />
@@ -386,7 +503,7 @@ export const Block3DViewer: React.FC<Block3DViewerProps> = ({
           <button
             onClick={resetCamera}
             title="Reset View"
-            className="p-1.5 rounded-lg bg-slate-900/85 hover:bg-slate-800 border border-slate-700/70 text-slate-300 hover:text-white transition cursor-pointer"
+            className="p-1.5 bg-[#DCE0E5]/90 hover:bg-[#111317] hover:text-white border border-[#111317]/25 text-[#111317] transition cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
           </button>
@@ -394,7 +511,7 @@ export const Block3DViewer: React.FC<Block3DViewerProps> = ({
             <button
               onClick={() => triggerObjDownload(block)}
               title="Download 3D .OBJ Model"
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-medium transition cursor-pointer"
+              className="flex items-center gap-1 px-2.5 py-1.5 bg-[#111317] hover:bg-[#272B33] text-white text-xs font-semibold transition cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               <span>.OBJ</span>
@@ -405,18 +522,18 @@ export const Block3DViewer: React.FC<Block3DViewerProps> = ({
 
       <div ref={mountRef} className="w-full flex-1 min-h-[280px] cursor-grab active:cursor-grabbing" />
 
-      {colorMode === 'height' && (
-        <div className="absolute bottom-2.5 left-3 z-10 flex items-center gap-2 bg-slate-900/80 backdrop-blur px-2.5 py-1 rounded-md border border-slate-800 text-[10px] text-slate-300 pointer-events-none">
-          <Layers className="w-3 h-3 text-sky-400" />
-          <span>Height:</span>
+      {effectiveStyle === 'height' && (
+        <div className="absolute bottom-2.5 left-3 z-10 flex items-center gap-2 bg-[#DCE0E5]/90 backdrop-blur px-2.5 py-1 border border-[#111317]/20 text-[10px] text-[#111317] pointer-events-none">
+          <Layers className="w-3 h-3" />
+          <span>Height Tone:</span>
           <span className="inline-flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full bg-sky-400" /> &lt;15m
+            <span className="w-2 h-2 border border-[#111317]/40 bg-[#EBEEF2]" /> Low
           </span>
           <span className="inline-flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full bg-teal-400" /> 15–50m
+            <span className="w-2 h-2 bg-[#9AA0A8]" /> Mid
           </span>
           <span className="inline-flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full bg-amber-400" /> &gt;50m
+            <span className="w-2 h-2 bg-[#373B42]" /> High
           </span>
         </div>
       )}
