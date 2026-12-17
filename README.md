@@ -5,7 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/Code%20License-MIT-sky.svg)](./LICENSE)
 [![Data: CC BY-NC 4.0](https://img.shields.io/badge/Data-CC%20BY--NC%204.0-amber.svg)](https://creativecommons.org/licenses/by-nc/4.0/)
 
-Official code, dataset, trained Self-Organising Map (SOM) weights, and interactive **3D SOM Urban Block Retrieval Web Application** for the paper:
+Official code, full New York City 3D block dataset (14,248 city blocks), trained Self-Organising Map (SOM) models, and interactive **3D SOM Urban Block Retrieval Web Application** for the published article:
 
 > **Bi-directional mapping of morphology metrics and 3D city blocks for enhanced characterisation and generation of urban form**
 > **Chenyi Cai**\*, **Biao Li**, **Qiyan Zhang**, **Xiao Wang**, **Filip Biljecki**, **Pieter Herthogs**
@@ -18,7 +18,7 @@ Official code, dataset, trained Self-Organising Map (SOM) weights, and interacti
 
 In performance-driven computational urban design (CUD), form generation typically follows a one-way *metric-to-form* logic (using simplified parametric prototypes), whereas environmental performance evaluation follows the inverse *form-to-metric* logic (on complex existing urban fabrics). Bridging optimised morphology metrics back into realistic, diverse 3D urban block models remains a major bottleneck.
 
-This repository provides a **bi-directional mapping framework** demonstrated on **14,248 real-world 3D city blocks in New York City**:
+This repository implements our **four-step bi-directional mapping framework** across **14,248 real-world 3D city blocks in New York City**:
 
 1. **Step 1 — 3D Blocks & 15 Urban Morphology Indicators (UMIs)**: Quantifies 3D block morphology across four characteristic categories (*Height*, *SurfaceRatio*, *BlockContent*, *Block2DShape*).
 2. **Step 2 — Topological Clustering via 10×10 Self-Organising Maps (SOMs)**: Evaluates and compares four distinct morphology metric sets:
@@ -32,92 +32,44 @@ This repository provides a **bi-directional mapping framework** demonstrated on 
 
 ---
 
-## Interactive Web Application (`web/`)
+## Reproduction Guide: Choose Your Workflow
 
-We provide a zero-backend, browser-native **Interactive SOM × 3D Block Retrieval Explorer** built with **React, TypeScript, Three.js, and Vite** that runs entirely client-side (deployable directly on **GitHub Pages**):
+Depending on your goal, we provide **two separate step-by-step paths** (无需从头跑 GIS 即可直接复现结果的**路径 A**，以及从原始 OSM / Shapefile 数据预处理开始跑通全流程的**路径 B**):
 
-- **Interactive Three.js WebGL 3D Block Studio**: Orbit, zoom, toggle architectural white vs. building height-spectrum colouring, inspect all 15 UMIs, and export **Wavefront `.OBJ`** models (in physical meters) for any of the **14,248 NYC blocks**.
-- **10×10 SOM Topology Explorer (Figs. 6, 7, Appendix A)**: Switch among all 4 trained SOM models, toggle *Weight RGB*, *Live `SOMEncoding` Activation*, *Single-UMI Component Planes*, or *Cluster Density*, and display `1×1` or `2×2` (400 blocks) 3D axonometric cells.
-- **Visual `SOMEncoding` Pipeline (Fig. 8)**: Inspect the normalised feature vector $\hat{x}$ alongside the `10×10` grayscale `SOMEncoding` distance matrices of the target and Top-K retrieved blocks.
-- **Bi-Directional Querying & 4-Set Comparison (Figs. 9–13)**:
-  - One-click reproduction of **Paper Benchmark Cases 1–9**;
-  - **Metric-to-Form Target Sliders** for real-time retrieval as morphology indicators (`FAR`, `BCR`, `WAH`, `OSR`, etc.) are adjusted;
-  - **Side-by-Side 4-Metric-Set Comparison** mode and retrieval method comparison (*`SOMEncoding`* vs. *Direct Feature Euclidean* vs. *Same-BMU Only*).
-- **Linked NYC 14,248-Block Spatial Map**: Visualises where the target block and its Top-K morphologically similar blocks are located across New York City, coloured by SOM cluster or any morphological indicator.
-- **Bilingual UI**: One-click switch between **English (`EN`)** and **Chinese (`中文`)**.
-
-### Run the Web App Locally
-
-```bash
-cd web
-npm install
-npm run dev
-```
-
-To deploy online for free: when the repository is public, move `scripts/github-pages-workflow.yml` to `.github/workflows/deploy-pages.yml` and enable **Settings → Pages → Source: GitHub Actions** to automatically build and publish the live 3D web app.
+- **[Workflow A — Directly Reproduce Paper Results & Launch 3D Web App (Fastest)](#workflow-a--directly-reproduce-paper-results--launch-3d-web-app)**: Uses the pre-computed 15D indicator tables, trained 10×10 SOM weights, and compressed 3D block shards already bundled in this Git repository. **No large GIS download or Mathematica license required.**
+- **[Workflow B — Run Full Pipeline from Raw OSM / Shapefile Data Processing](#workflow-b--run-full-pipeline-from-raw-osm--shapefile-data-processing)**: Downloads the raw NYC OpenStreetMap `.osm.pbf`, Shapefiles, and 14,248 raw `.obj` meshes from **[GitHub Releases (`v1.0.0`)](https://github.com/chenyicai09/bidirectional-morphology-3d-block/releases/tag/v1.0.0)** to execute everything from road-network block slicing and height imputation to 3D `.obj` generation, indicator calculation, SOM training, and retrieval.
 
 ---
 
-## Repository Structure
+### Workflow A — Directly Reproduce Paper Results & Launch 3D Web App
 
-```text
-.
-├── data/
-│   ├── metrics/
-│   │   ├── block_metrics_15d.json        # 15 UMIs for all 14,248 NYC 3D city blocks
-│   │   ├── wholefeatures15.json          # Raw dictionary keyed by AOI ID (backward-compatible)
-│   │   ├── block_metadata.json           # Block centroids (lon, lat), building counts, areas & Cases 1-9
-│   │   └── metric_sets_config.json       # Indicator definitions, stats, 15x15 PCC matrix & 4 metric sets
-│   ├── som_models/
-│   │   ├── AllBlockMetric_som_10x10.json # Trained 10x10 SOM weights & normalization stats (15D)
-│   │   ├── OneBMC_som_10x10.json         # Trained 10x10 SOM weights & normalization stats (4D)
-│   │   ├── Spacemate_som_10x10.json      # Trained 10x10 SOM weights & normalization stats (4D)
-│   │   ├── BlockShape_som_10x10.json     # Trained 10x10 SOM weights & normalization stats (4D)
-│   │   └── mathematica_raw/              # Original Wolfram Mathematica .m SOM weight exports
-│   └── DOWNLOAD_RAW_3D.md                # Guide to bulk raw .obj / .jpg / OSM archives
-│
-├── notebooks_and_code/
-│   ├── step1_data_and_metrics/
-│   │   └── 01_NYC_3D_Block_Extraction_and_15_UMIs.ipynb   # OSM slicing, height imputation & 15 UMIs
-│   ├── step2_correlation/
-│   │   ├── 02_pearson_correlation.py                      # Reproduces 15x15 Pearson correlation (Fig. 5)
-│   │   └── 02_Pearson_Correlation_for_Indicators.ipynb
-│   ├── step3_som_and_encoding/
-│   │   ├── som_encoding.py                                # Python SOM trainer + exact 100D SOMEncoding
-│   │   ├── AllBlockMetric_SOM_10x10.nb                    # Original Mathematica SOM notebook (15D)
-│   │   └── OneBMC_SOM_10x10.nb                            # Original Mathematica SOM notebook (4D)
-│   └── step4_retrieval_eval/
-│       ├── retrieve_3d_blocks.py                          # Reproduces Paper Cases 1-9 across all 4 sets
-│       └── Case_Retrieval_Evaluation.nb                   # Original Mathematica retrieval notebook
-│
-├── web/                                  # Interactive React + Three.js SOM 3D Block Explorer
-│   └── public/data/                      # High-compression binary 3D shards (20.9 MB for all 14,248 blocks)
-│
-├── environment.yml                       # Conda environment specification
-└── requirements.txt                      # Python pip dependencies
-```
+*(适合想直接跑通论文检索结果、相关性分析及体验交互式 3D SOM 可视化系统的用户)*
 
----
-
-## Reproducing the Paper Results in Python
-
-No Wolfram Mathematica license is needed to run the Python reproduction scripts:
+#### A1. Clone the Repository
 
 ```bash
-# 1. Install dependencies
-pip install -r requirements.txt
+git clone https://github.com/chenyicai09/bidirectional-morphology-3d-block.git
+cd bidirectional-morphology-3d-block
+```
 
-# 2. Compute the 15x15 Pearson Correlation Matrix (Paper Fig. 5)
+#### A2. Reproduce Correlation, SOMEncoding & Case 1–9 Retrievals in Python
+
+```bash
+# 1. Install lightweight Python dependencies (only numpy & matplotlib needed for Workflow A)
+pip install numpy matplotlib
+
+# 2. Reproduce the 15x15 Pearson Correlation Matrix (Paper Fig. 5)
 python3 notebooks_and_code/step2_correlation/02_pearson_correlation.py
 
-# 3. Verify all 4 trained 10x10 SOM models and 100D SOMEncoding vectors
+# 3. Verify all 4 trained 10x10 SOM models & 100D SOMEncoding vectors (Paper Section 3.3–3.4)
 python3 notebooks_and_code/step3_som_and_encoding/som_encoding.py
 
-# 4. Reproduce 3D block retrievals for Paper Benchmark Cases 1-9 (Figs. 10-13)
+# 4. Reproduce 3D block retrievals across all 4 metric sets for Paper Cases 1–9 (Paper Figs. 10–13)
 python3 notebooks_and_code/step4_retrieval_eval/retrieve_3d_blocks.py --case 1 --topk 5
+python3 notebooks_and_code/step4_retrieval_eval/retrieve_3d_blocks.py          # Run all 9 benchmark cases
 ```
 
-Example output for **Case 1** (matching **Fig. 10** of the published paper):
+Example output for **Case 1** (exact match with **Paper Fig. 10**):
 ```text
 Case 1: Low-density courtyard/perimeter block  (Sample Index: 12056, OBJ Model: 12265.obj)
 ----------------------------------------------------------------------------------------
@@ -126,6 +78,111 @@ Case 1: Low-density courtyard/perimeter block  (Sample Index: 12056, OBJ Model: 
   Spacemate       -> #1 9564.obj (d=0.042), #2 9337.obj (d=0.045), #3 5110.obj (d=0.048), #4 13840.obj (d=0.053), #5 8216.obj (d=0.055)
   BlockShape      -> #1 13015.obj (d=0.001), #2 1688.obj (d=0.009), #3 12238.obj (d=0.017), #4 3474.obj (d=0.017), #5 3475.obj (d=0.019)
 ```
+
+*(Optional: If you prefer Wolfram Mathematica, open `notebooks_and_code/step4_retrieval_eval/Case_Retrieval_Evaluation.nb` directly with the raw `.m` weights in `data/som_models/mathematica_raw/`.)*
+
+#### A3. Launch the Interactive 3D SOM Retrieval Web Application
+
+```bash
+cd web
+npm install
+npm run dev
+```
+
+Open the local URL printed in your terminal (e.g. `http://localhost:5173/`) to explore all **14,248 NYC 3D blocks** interactively in Three.js, inspect the `10×10` SOM topology & `100D SOMEncoding` grayscale matrices, drag **15 morphology metric sliders** for real-time *Metric-to-Form* synthesis, compare all 4 metric sets side-by-side, and export `.OBJ` models.
+
+---
+
+### Workflow B — Run Full Pipeline from Raw OSM / Shapefile Data Processing
+
+*(适合想从原始 OpenStreetMap 路网街区切分、缺失高度补全、三维 `.obj` 批量生成开始跑通完整数据处理与训练流程，或迁移至其他城市数据集的用户)*
+
+#### B1. Create the Full Geospatial Python Environment
+
+```bash
+conda env create -f environment.yml
+conda activate urban-morphology-som
+```
+
+#### B2. Download Raw GIS & Bulk 3D `.OBJ` Archives from GitHub Releases
+
+Download both assets attached to **[Release `v1.0.0`](https://github.com/chenyicai09/bidirectional-morphology-3d-block/releases/tag/v1.0.0)** (`nyc_raw_osm_and_shapefiles.zip` and `nyc_14248_3d_blocks_obj.zip`) and extract them into `data/`:
+
+```bash
+# Using GitHub CLI (or download manually from the Releases tab on GitHub):
+gh release download v1.0.0 -D ./data
+
+# Extract raw GIS inputs -> ./data/raw_gis/ (newyorkcity.osm.pbf, newyorkaoi.*, buildings_plotindex.*)
+unzip ./data/nyc_raw_osm_and_shapefiles.zip -d ./data
+
+# Extract all 14,248 raw Wavefront .obj 3D block models -> ./data/plot_models/*.obj
+unzip ./data/nyc_14248_3d_blocks_obj.zip -d ./data
+```
+
+#### B3. Step 1 — OSM Road Slicing, Height Imputation, 3D Mesh Generation & 15 UMIs
+
+Launch JupyterLab and open `notebooks_and_code/step1_data_and_metrics/01_NYC_3D_Block_Extraction_and_15_UMIs.ipynb`:
+
+```bash
+jupyter lab notebooks_and_code/step1_data_and_metrics/01_NYC_3D_Block_Extraction_and_15_UMIs.ipynb
+```
+
+Inside the notebook, you can either:
+1. **Start from raw OpenStreetMap (`Cell 5`)**: Reads `../../data/raw_gis/newyorkcity.osm.pbf` via `pyrosm`, extracts building footprints and road networks (`Primary`, `Secondary`, `Residential`), slices urban block polygons (`newyorkaoi.shp`), imputes missing building heights using surrounding building averages, and spatially joins buildings to blocks (`buildings_plotindex.shp`).
+2. **Or resume from the pre-sliced Shapefile checkpoint (`Cell 54`)**: Directly loads `../../data/raw_gis/newyorkaoi.shp` and `../../data/raw_gis/buildings_plotindex.shp`, extrudes 3D `.obj` block models via `trimesh`, and computes all **15 Urban Morphology Indicators** (`MaxH, BCR, FAR, MinH, AveH, SDH, WAH, CAR, GHWR, NOB, BA, AS, OSR, BSF, BSS` → `wholefeatures15.json`).
+
+#### B4. Step 2 — Indicator Correlation Analysis & Metric Set Formulation
+
+Run `notebooks_and_code/step2_correlation/02_pearson_correlation.py` (or `02_Pearson_Correlation_for_Indicators.ipynb`) on the extracted 15D feature table to evaluate pairwise linear correlations (Fig. 5) and formulate streamlined metric sets (such as `OneBMC`).
+
+#### B5. Step 3 — Train 10×10 Self-Organising Maps & Generate 100D `SOMEncoding`
+
+- **Option 1 (Python / NumPy)**: Call `normalize_features()` and `train_kohonen_som(X_norm, grid_w=10, grid_h=10, iterations=1000)` in `notebooks_and_code/step3_som_and_encoding/som_encoding.py` to train a new `10×10` SOM with Euclidean distance and Gaussian neighbourhood decay, then call `compute_som_encoding(X_norm, W)` to obtain the 100D context-encoded vectors.
+- **Option 2 (Wolfram Mathematica — Exact Paper Training Setup)**: Run `AllBlockMetric_SOM_10x10.nb` (15D) and `OneBMC_SOM_10x10.nb` (4D) in `notebooks_and_code/step3_som_and_encoding/`.
+
+#### B6. Step 4 — Bi-Directional Case Retrieval & Comparative Metric Set Evaluation
+
+Run `notebooks_and_code/step4_retrieval_eval/retrieve_3d_blocks.py` (or `Case_Retrieval_Evaluation.nb` in Mathematica) to rank candidate 3D blocks by Euclidean distance in 100D `SOMEncoding` space and compare retrieval fidelity across metric sets.
+
+---
+
+## Repository Directory Structure
+
+```text
+.
+├── data/
+│   ├── metrics/                          # Bundled in Git: 15 UMIs, coordinates & 4 metric set configs
+│   │   ├── block_metrics_15d.json
+│   │   ├── wholefeatures15.json
+│   │   ├── block_metadata.json
+│   │   └── metric_sets_config.json
+│   ├── som_models/                       # Bundled in Git: 4 trained 10x10 SOM weights (.json + raw .m)
+│   │   ├── AllBlockMetric_som_10x10.json
+│   │   ├── OneBMC_som_10x10.json
+│   │   ├── Spacemate_som_10x10.json
+│   │   ├── BlockShape_som_10x10.json
+│   │   └── mathematica_raw/
+│   ├── raw_gis/                          # (Unzipped from Release v1.0.0 for Workflow B)
+│   ├── plot_models/                      # (Unzipped from Release v1.0.0: 14,248 raw .obj meshes)
+│   └── DOWNLOAD_RAW_3D.md                # Release data dictionary & extraction instructions
+│
+├── notebooks_and_code/
+│   ├── step1_data_and_metrics/           # Step 1: OSM slicing, 3D extrusion & 15 UMIs calculation
+│   ├── step2_correlation/                # Step 2: 15x15 Pearson correlation analysis (Fig. 5)
+│   ├── step3_som_and_encoding/           # Step 3: 10x10 SOM clustering & 100D SOMEncoding (.py + .nb)
+│   └── step4_retrieval_eval/             # Step 4: Bi-directional 3D block retrieval (.py + .nb)
+│
+├── web/                                  # Interactive React + Three.js SOM 3D Block Explorer
+│   └── public/data/                      # Compressed binary 3D shards (20.9 MB for all 14,248 blocks)
+│
+├── scripts/
+│   ├── github-pages-workflow.yml         # GitHub Actions template for automatic GitHub Pages deployment
+│   └── package_release_assets.py         # Maintainer script to package raw .obj and GIS release ZIPs
+├── environment.yml                       # Full geospatial Conda environment (for Workflow B)
+└── requirements.txt                      # Python pip dependencies
+```
+
+*(Note on GitHub Pages deployment: once the repository is set to Public, move `scripts/github-pages-workflow.yml` to `.github/workflows/deploy-pages.yml` and set **Settings → Pages → Source** to **GitHub Actions** to publish the live web app automatically.)*
 
 ---
 
