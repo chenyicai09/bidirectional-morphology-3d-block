@@ -33,7 +33,7 @@ import { PromotionalFrontpage } from './components/PromotionalFrontpage';
 
 export const App: React.FC = () => {
   const [engine, setEngine] = useState<SomRetrievalEngine | null>(null);
-  const [loadingMsg, setLoadingMsg] = useState<string>('Loading NYC 14,248 3D Blocks & SOM Models...');
+  const [loadingMsg, setLoadingMsg] = useState<string>('Loading 14,248 New York City 3D Blocks & SOM Models...');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const [activePage, setActivePage] = useState<'frontpage' | 'workbench'>('frontpage');
@@ -259,7 +259,7 @@ export const App: React.FC = () => {
                 </a>
               </div>
               <p className="text-[11px] text-slate-400">
-                Interactive SOM Topology Clustering, 100D SOMEncoding &amp; Real-Time 3D Case Retrieval across 14,248 NYC City Blocks
+                Interactive SOM Topology Clustering, 100D SOMEncoding &amp; Real-Time 3D Case Retrieval across 14,248 New York City Blocks
               </p>
             </div>
           </div>
@@ -420,7 +420,7 @@ export const App: React.FC = () => {
                 selectTargetBlock(Math.floor(Math.random() * meta.numBlocks))
               }
               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs text-slate-300 hover:text-white transition cursor-pointer"
-              title="Pick a Random NYC Block"
+              title="Pick a Random New York City Block"
             >
               <Dices className="w-3.5 h-3.5 text-sky-400" />
               <span>Random</span>

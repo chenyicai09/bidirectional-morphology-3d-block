@@ -100,7 +100,7 @@ export const CorrelationMatrixModal: React.FC<CorrelationMatrixModalProps> = ({
                 </div>
                 <p className="text-[11px] text-slate-400 mt-1">{ind.desc}</p>
                 <div className="text-[10px] font-mono text-slate-500 mt-1">
-                  NYC Mean: {ind.mean.toFixed(2)} {ind.unit !== '-' ? ind.unit : ''} | Median:{' '}
+                  New York City Mean: {ind.mean.toFixed(2)} {ind.unit !== '-' ? ind.unit : ''} | Median:{' '}
                   {ind.p50.toFixed(2)} | P5–P95: [{ind.p05.toFixed(2)}, {ind.p95.toFixed(2)}]
                 </div>
               </div>

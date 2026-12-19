@@ -158,7 +158,7 @@ export const blockStore = new BlockGeometryStore();
  */
 export function exportBlockToObj(block: BlockGeometryData): string {
   const lines: string[] = [
-    `# NYC 3D City Block - Sample #${block.sampleIndex} (AOI ID: ${block.aoiId})`,
+    `# New York City 3D City Block - Sample #${block.sampleIndex} (AOI ID: ${block.aoiId})`,
     `# Center (Lon, Lat): ${block.lon.toFixed(6)}, ${block.lat.toFixed(6)}`,
     `# Units: meters (local Cartesian tangent plane)`,
     `# Reference: Cai et al. (2025), Sustainable Cities and Society 129, 106441`,
@@ -254,7 +254,7 @@ export function triggerObjDownload(block: BlockGeometryData): void {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `NYC_3D_Block_${block.aoiId}.obj`;
+  a.download = `New_York_City_3D_Block_${block.aoiId}.obj`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);

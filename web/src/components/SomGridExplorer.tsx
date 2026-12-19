@@ -112,7 +112,7 @@ export const SomGridExplorer: React.FC<SomGridExplorerProps> = ({
             </span>
           </div>
           <p className="text-xs text-slate-400 mt-0.5">
-            Click any neuron to inspect its clustered 3D NYC blocks. Glowing rings indicate Target BMU (#1–#3).
+            Click any neuron to inspect its clustered 3D New York City blocks. Glowing rings indicate Target BMU (#1–#3).
           </p>
         </div>
 

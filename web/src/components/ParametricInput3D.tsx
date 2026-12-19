@@ -52,7 +52,8 @@ export const ParametricInput3D: React.FC<ParametricInput3DProps> = ({ metrics15d
     scene.background = new THREE.Color(0x070b14);
 
     const camera = new THREE.PerspectiveCamera(34, width / height, 1, 5000);
-    camera.position.set(78, 66, 78);
+    // Scaled down again to 3/4 of the previous displayed visual size
+    camera.position.set(139, 123, 139);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -122,6 +123,7 @@ export const ParametricInput3D: React.FC<ParametricInput3DProps> = ({ metrics15d
     }
 
     const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(0, 6, 0);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
     controls.autoRotate = true;

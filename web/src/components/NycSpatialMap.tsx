@@ -197,7 +197,7 @@ export const NycSpatialMap: React.FC<NycSpatialMapProps> = ({
         <div className="flex items-center gap-2">
           <Compass className="w-4 h-4 text-sky-400" />
           <h3 className="text-xs font-semibold text-white">
-            NYC Spatial Distribution (14,248 Blocks)
+            New York City Spatial Distribution (14,248 Blocks)
           </h3>
         </div>
 

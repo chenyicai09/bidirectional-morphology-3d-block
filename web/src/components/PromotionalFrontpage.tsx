@@ -151,26 +151,26 @@ export const PromotionalFrontpage: React.FC<PromotionalFrontpageProps> = ({
   const encSpan = Math.max(maxEnc - minEnc, 1e-6);
 
   return (
-    <div className="relative h-screen w-screen overflow-hidden studio-canvas-bg text-[#111317] flex flex-col px-6 lg:px-8 py-4 gap-3.5 select-none">
+    <div className="relative h-screen w-screen overflow-hidden studio-canvas-bg text-[#111317] flex flex-col px-6 lg:px-8 py-3.5 gap-3 select-none">
       {/* Subtle architectural floor grid */}
       <div className="pointer-events-none absolute inset-0 studio-floor-grid" />
 
       {/* Minimalist Silver-Grey Studio Header */}
-      <header className="relative z-10 flex flex-wrap items-center justify-between gap-4 shrink-0 pb-1 border-b border-[#111317]/20">
-        <div className="flex items-center gap-4 flex-wrap">
-          <span className="text-xs font-bold tracking-widest uppercase text-[#111317]">SCS</span>
-          <span className="w-7 h-[1px] bg-[#111317]/45 inline-block" />
-          <h1 className="text-xl sm:text-2xl lg:text-[26px] font-extrabold tracking-tight uppercase leading-none text-[#111317]">
+      <header className="relative z-10 flex flex-wrap items-center justify-between gap-4 shrink-0 pb-1.5 border-b border-[#111317]/20">
+        <div className="flex flex-col gap-0.5">
+          <h1 className="text-xl sm:text-2xl lg:text-[25px] font-extrabold tracking-tight uppercase leading-none text-[#111317]">
             Morphology Metrics <span className="font-light text-[#5E646C]">↔</span> 3D City Blocks
           </h1>
           <a
             href="https://doi.org/10.1016/j.scs.2025.106441"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1 px-2 py-0.5 border border-[#111317]/30 text-[10.5px] font-semibold uppercase tracking-wider text-[#111317] hover:bg-[#111317] hover:text-white transition"
+            className="inline-flex items-center gap-1 w-fit text-[11px] font-medium text-[#4A5058] hover:text-[#111317] hover:underline transition"
           >
-            <span>2025 Paper</span>
-            <ArrowUpRight className="w-3 h-3" />
+            <span>
+              Relevant paper was published in <span className="italic">Sustainable Cities and Society</span>, 2025
+            </span>
+            <ArrowUpRight className="w-3 h-3 shrink-0" />
           </a>
         </div>
 
@@ -290,13 +290,13 @@ export const PromotionalFrontpage: React.FC<PromotionalFrontpageProps> = ({
           </div>
         </div>
 
-        {/* WINDOW 02 (2 cols): ORIGINAL COLORFUL 10x10 SOM & 100D VECTOR */}
-        <div className="xl:col-span-2 border border-[#111317]/28 bg-[#D6DAE0]/75 backdrop-blur-sm p-3.5 flex flex-col justify-between gap-3 min-h-0">
-          <div className="flex items-baseline justify-between shrink-0">
-            <h2 className="text-sm font-black uppercase tracking-wider text-[#111317]">
-              <span className="text-[#6C727A] mr-1.5 font-mono">02</span>SOM
+        {/* WINDOW 02 (2 cols): ORIGINAL COLORFUL 10x10 SOM & 100D EMBEDDING VECTORS */}
+        <div className="xl:col-span-2 border border-[#111317]/28 bg-[#D6DAE0]/75 backdrop-blur-sm p-3.5 flex flex-col justify-between gap-2.5 min-h-0">
+          <div className="flex items-start justify-between gap-2 shrink-0">
+            <h2 className="text-[12.5px] leading-snug font-black uppercase tracking-wide text-[#111317]">
+              <span className="text-[#6C727A] mr-1.5 font-mono">02</span>Encoding Methods Based on Self-Organizing Map
             </h2>
-            <span className="text-[11px] font-mono font-bold text-[#111317]">10×10</span>
+            <span className="text-[11px] font-mono font-bold text-[#111317] shrink-0 pt-0.5">10×10</span>
           </div>
 
           <div className="my-auto space-y-3.5">
@@ -334,9 +334,9 @@ export const PromotionalFrontpage: React.FC<PromotionalFrontpageProps> = ({
 
             {/* Restored Original 100D Distance Signature Wave */}
             <div className="bg-slate-950 border border-[#111317]/40 p-2.5">
-              <div className="flex items-center justify-between text-[10px] font-mono font-bold text-slate-400 mb-1.5">
-                <span>100D VECTOR</span>
-                <span className="text-cyan-300">s(x̂)</span>
+              <div className="flex items-center justify-between gap-1 text-[9.5px] font-mono font-bold text-slate-400 mb-1.5">
+                <span className="tracking-tight">100D EMBEDDING VECTORS</span>
+                <span className="text-cyan-300 shrink-0">s(x̂)</span>
               </div>
               <div className="h-14 flex items-end gap-[1px]">
                 {Array.from({ length: 50 }, (_, i) => {
@@ -354,8 +354,8 @@ export const PromotionalFrontpage: React.FC<PromotionalFrontpageProps> = ({
             </div>
           </div>
 
-          <div className="text-center font-mono text-[10.5px] font-bold text-[#4E545C] shrink-0">
-            14,248 NYC BLOCKS
+          <div className="text-center font-mono text-[10px] font-bold text-[#4E545C] shrink-0">
+            14,248 NEW YORK CITY BLOCKS
           </div>
         </div>
 
@@ -409,11 +409,11 @@ export const PromotionalFrontpage: React.FC<PromotionalFrontpageProps> = ({
           </div>
         </div>
 
-        {/* WINDOW 04 (3 cols): ORIGINAL SOM-COLORED NYC MAP WITH RADAR BEACONS */}
+        {/* WINDOW 04 (3 cols): ORIGINAL SOM-COLORED NEW YORK CITY MAP WITH RADAR BEACONS */}
         <div className="xl:col-span-3 border border-[#111317]/28 bg-[#D6DAE0]/75 backdrop-blur-sm p-3.5 flex flex-col gap-2.5 min-h-0">
           <div className="flex items-baseline justify-between shrink-0">
             <h2 className="text-sm font-black uppercase tracking-wider text-[#111317]">
-              <span className="text-[#6C727A] mr-1.5 font-mono">04</span>NYC Map
+              <span className="text-[#6C727A] mr-1.5 font-mono">04</span>New York City Map
             </h2>
             {topMatch && (
               <span className="px-2 py-0.5 bg-[#111317] text-white text-[10.5px] font-mono font-bold">
