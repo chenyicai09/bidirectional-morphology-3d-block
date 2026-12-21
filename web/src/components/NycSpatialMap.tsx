@@ -299,7 +299,7 @@ export const NycSpatialMap: React.FC<NycSpatialMapProps> = ({
 
           {hoveredIdx >= 0 && (
             <div className="bg-slate-900/90 backdrop-blur px-2.5 py-1 rounded border border-amber-500/40 text-amber-200 font-mono">
-              AOI #{aoiIds[hoveredIdx]} | FAR {metrics15d[hoveredIdx * 15 + 2].toFixed(2)} | MaxH{' '}
+              Block #{aoiIds[hoveredIdx]} | FAR {metrics15d[hoveredIdx * 15 + 2].toFixed(2)} | MaxH{' '}
               {metrics15d[hoveredIdx * 15 + 0].toFixed(0)}m
             </div>
           )}

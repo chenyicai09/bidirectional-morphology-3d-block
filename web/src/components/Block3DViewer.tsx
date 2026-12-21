@@ -10,6 +10,7 @@ interface Block3DViewerProps {
   sampleIndex: number;
   metrics15d?: number[];
   titleBadge?: string;
+  compact?: boolean;
 }
 
 function getHeightRgb(h: number): [number, number, number] {
@@ -191,6 +192,7 @@ export const Block3DViewer: React.FC<Block3DViewerProps> = ({
   sampleIndex,
   metrics15d,
   titleBadge,
+  compact = false,
 }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [block, setBlock] = useState<BlockGeometryData | undefined>(() =>
@@ -236,6 +238,10 @@ export const Block3DViewer: React.FC<Block3DViewerProps> = ({
     renderer.setSize(width, height);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.domElement.style.position = 'absolute';
+    renderer.domElement.style.top = '0';
+    renderer.domElement.style.left = '0';
+    renderer.domElement.style.display = 'block';
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
 
@@ -333,17 +339,25 @@ export const Block3DViewer: React.FC<Block3DViewerProps> = ({
   };
 
   return (
-    <div className="relative w-full h-full min-h-[300px] rounded-xl overflow-hidden border border-slate-800 bg-[#090d16] flex flex-col">
-      <div className="absolute top-2.5 left-3 right-3 z-10 flex items-start justify-between gap-2 pointer-events-none">
-        <div className="bg-slate-900/85 backdrop-blur-md border border-slate-700/70 rounded-lg px-3 py-1.5 pointer-events-auto shadow-lg">
-          <div className="flex items-center gap-2">
+    <div
+      className={`relative w-full h-full ${
+        compact ? 'min-h-[190px] rounded-none border-0' : 'min-h-[300px] rounded-xl border border-slate-800'
+      } overflow-hidden bg-[#090d16] flex flex-col`}
+    >
+      <div className="absolute top-2 left-2.5 right-2.5 z-10 flex flex-wrap items-start justify-between gap-1.5 pointer-events-none">
+        <div
+          className={`min-w-0 ${
+            compact ? 'max-w-[245px]' : 'max-w-full'
+          } bg-slate-900/85 backdrop-blur-md border border-slate-700/70 rounded-lg px-2.5 py-1.5 pointer-events-auto shadow-lg`}
+        >
+          <div className="flex flex-wrap items-center gap-1.5">
             {titleBadge && (
               <span className="px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider rounded bg-sky-500/20 text-sky-300 border border-sky-500/30">
                 {titleBadge}
               </span>
             )}
             <span className="text-xs font-semibold text-slate-100">
-              AOI #{block ? block.aoiId : '...'}
+              Block #{block ? block.aoiId : '...'}
             </span>
             <span className="text-[11px] text-slate-400">(Sample #{sampleIndex})</span>
           </div>
@@ -403,7 +417,12 @@ export const Block3DViewer: React.FC<Block3DViewerProps> = ({
         </div>
       </div>
 
-      <div ref={mountRef} className="w-full flex-1 min-h-[280px] cursor-grab active:cursor-grabbing" />
+      <div
+        ref={mountRef}
+        className={`relative w-full flex-1 overflow-hidden ${
+          compact ? 'min-h-[190px]' : 'min-h-[280px]'
+        } cursor-grab active:cursor-grabbing`}
+      />
 
       {colorMode === 'height' && (
         <div className="absolute bottom-2.5 left-3 z-10 flex items-center gap-2 bg-slate-900/80 backdrop-blur px-2.5 py-1 rounded-md border border-slate-800 text-[10px] text-slate-300 pointer-events-none">

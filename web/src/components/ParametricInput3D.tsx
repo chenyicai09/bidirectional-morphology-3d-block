@@ -58,6 +58,10 @@ export const ParametricInput3D: React.FC<ParametricInput3DProps> = ({ metrics15d
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(width, height);
+    renderer.domElement.style.position = 'absolute';
+    renderer.domElement.style.top = '0';
+    renderer.domElement.style.left = '0';
+    renderer.domElement.style.display = 'block';
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
 
@@ -255,5 +259,10 @@ export const ParametricInput3D: React.FC<ParametricInput3DProps> = ({ metrics15d
     };
   }, []);
 
-  return <div ref={mountRef} className="w-full h-full min-h-[235px] cursor-grab active:cursor-grabbing" />;
+  return (
+    <div
+      ref={mountRef}
+      className="relative w-full h-full min-h-[160px] overflow-hidden cursor-grab active:cursor-grabbing"
+    />
+  );
 };

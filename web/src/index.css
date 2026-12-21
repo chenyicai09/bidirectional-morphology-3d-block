@@ -36,3 +36,73 @@
   mask-image: linear-gradient(to bottom, transparent 35%, rgba(0, 0, 0, 0.85) 100%);
   -webkit-mask-image: linear-gradient(to bottom, transparent 35%, rgba(0, 0, 0, 0.85) 100%);
 }
+
+/* Deterministic responsive layout for PromotionalFrontpage across big monitors, MacBooks, split-screen & mobile */
+.frontpage-shell {
+  min-height: 100vh;
+  width: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.frontpage-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.875rem;
+}
+
+.frontpage-panel {
+  min-width: 0;
+  overflow: hidden;
+  height: 520px;
+}
+
+.frontpage-som-square {
+  width: 100%;
+  max-width: 240px;
+  aspect-ratio: 1 / 1;
+}
+
+/* Medium / Split-screen window: clean 2x2 architectural grid */
+@media (min-width: 680px) and (max-width: 1079px) {
+  .frontpage-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .frontpage-panel {
+    height: 530px;
+  }
+}
+
+/* MacBook & Big Monitor (>= 1080px wide): 4-column horizontal layout */
+@media (min-width: 1080px) {
+  .frontpage-grid {
+    grid-template-columns: 3fr 2.15fr 4fr 2.85fr;
+    grid-template-rows: minmax(0, 1fr);
+  }
+}
+
+/* When both width (>= 1080px) and height (>= 660px) are desktop-sized, lock strictly to full-screen 100vh with zero scroll */
+@media (min-width: 1080px) and (min-height: 660px) {
+  .frontpage-shell {
+    height: 100vh;
+    overflow: hidden;
+  }
+  .frontpage-grid {
+    flex: 1 1 0%;
+    min-height: 0;
+  }
+  .frontpage-panel {
+    height: 100%;
+    min-height: 0;
+  }
+  .frontpage-som-square {
+    max-width: min(100%, 27vh);
+  }
+}
+
+/* When desktop window is dragged vertically very short (< 660px), keep 4 columns side-by-side with clean vertical scroll */
+@media (min-width: 1080px) and (max-height: 659px) {
+  .frontpage-panel {
+    height: 580px;
+  }
+}

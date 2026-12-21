@@ -411,7 +411,7 @@ export const App: React.FC = () => {
                 type="text"
                 value={aoiSearchInput}
                 onChange={(e) => setAoiSearchInput(e.target.value)}
-                placeholder="Jump AOI # (0–14503)"
+                placeholder="Jump Block # (0–14503)"
                 className="pl-8 pr-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-200 placeholder:text-slate-500 w-44 focus:outline-none focus:border-sky-500"
               />
             </form>
@@ -446,7 +446,7 @@ export const App: React.FC = () => {
                 onClick={() => setCustomMetrics(engine.getBlockMetrics(targetSampleIndex))}
                 className="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs text-slate-300 cursor-pointer"
               >
-                Reset to AOI #{meta.aoiIds[targetSampleIndex]}
+                Reset to Block #{meta.aoiIds[targetSampleIndex]}
               </button>
             </div>
 
@@ -548,7 +548,7 @@ export const App: React.FC = () => {
             <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-3">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-semibold text-slate-200">
-                  15 Morphology Metrics — AOI #{meta.aoiIds[inspectedSampleIndex]}
+                  15 Morphology Metrics — Block #{meta.aoiIds[inspectedSampleIndex]}
                 </span>
                 <span className="text-[10px] text-sky-400">
                   Highlighted = active in {metricSetId}
@@ -693,7 +693,7 @@ export const App: React.FC = () => {
 
                       <div className="w-full mt-2 pt-2 border-t border-slate-800/80 text-[11px]">
                         <div className="flex items-center justify-between font-medium text-slate-200">
-                          <span>AOI #{item.aoiId}</span>
+                          <span>Block #{item.aoiId}</span>
                           <span className="text-[10px] font-mono text-slate-400">
                             BMU ({Math.floor(item.bmu / 10)},{item.bmu % 10})
                           </span>
@@ -765,7 +765,7 @@ export const App: React.FC = () => {
                               darkBg={true}
                             />
                             <span className="text-[10px] font-mono text-rose-200 mt-1">
-                              AOI #{meta.aoiIds[targetSampleIndex]}
+                              Block #{meta.aoiIds[targetSampleIndex]}
                             </span>
                           </div>
                         )}
@@ -792,7 +792,7 @@ export const App: React.FC = () => {
                                 darkBg={true}
                               />
                               <span className="text-[10px] font-mono text-slate-300 mt-1">
-                                #{item.rank} AOI {item.aoiId}
+                                #{item.rank} Block {item.aoiId}
                               </span>
                             </div>
                           );

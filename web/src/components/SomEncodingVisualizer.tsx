@@ -178,7 +178,7 @@ export const SomEncodingVisualizer: React.FC<SomEncodingVisualizerProps> = ({
                 encoding={item.somEncoding}
                 size={72}
                 highlightBmu={item.bmu}
-                label={`#${item.rank} AOI ${item.aoiId}`}
+                label={`#${item.rank} Block ${item.aoiId}`}
                 sublabel={`d = ${item.distance.toFixed(3)}`}
                 onClick={() => onSelectSample(item.sampleIndex)}
               />

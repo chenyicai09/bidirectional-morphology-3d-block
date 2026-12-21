@@ -28,6 +28,15 @@ const REGIME_PRESETS: UrbanRegimePreset[] = [
 
 const HERO_SLIDER_INDICES = [2, 1, 6, 5, 9, 14]; // FAR, BCR, WAH, SDH, NOB, BSS
 
+const HERO_METRIC_FULL_NAMES: Record<string, string> = {
+  FAR: 'Floor Area Ratio',
+  BCR: 'Building Coverage Ratio',
+  WAH: 'Weighted Average Height',
+  SDH: 'Standard Deviation of Height',
+  NOB: 'Number of Buildings',
+  BSS: 'Block Squareness',
+};
+
 export const PromotionalFrontpage: React.FC<PromotionalFrontpageProps> = ({
   engine,
   onEnterWorkbench,
@@ -151,14 +160,14 @@ export const PromotionalFrontpage: React.FC<PromotionalFrontpageProps> = ({
   const encSpan = Math.max(maxEnc - minEnc, 1e-6);
 
   return (
-    <div className="relative h-screen w-screen overflow-hidden studio-canvas-bg text-[#111317] flex flex-col px-6 lg:px-8 py-3.5 gap-3 select-none">
+    <div className="frontpage-shell relative studio-canvas-bg text-[#111317] flex flex-col px-4 sm:px-6 lg:px-8 py-3 gap-3 select-none">
       {/* Subtle architectural floor grid */}
-      <div className="pointer-events-none absolute inset-0 studio-floor-grid" />
+      <div className="pointer-events-none fixed inset-0 studio-floor-grid" />
 
       {/* Minimalist Silver-Grey Studio Header */}
-      <header className="relative z-10 flex flex-wrap items-center justify-between gap-4 shrink-0 pb-1.5 border-b border-[#111317]/20">
-        <div className="flex flex-col gap-0.5">
-          <h1 className="text-xl sm:text-2xl lg:text-[25px] font-extrabold tracking-tight uppercase leading-none text-[#111317]">
+      <header className="relative z-10 flex flex-wrap items-center justify-between gap-3 shrink-0 pb-2 border-b border-[#111317]/20">
+        <div className="flex flex-col gap-0.5 min-w-0">
+          <h1 className="text-lg sm:text-2xl lg:text-[25px] font-extrabold tracking-tight uppercase leading-tight text-[#111317]">
             Morphology Metrics <span className="font-light text-[#5E646C]">↔</span> 3D City Blocks
           </h1>
           <a
@@ -174,16 +183,16 @@ export const PromotionalFrontpage: React.FC<PromotionalFrontpageProps> = ({
           </a>
         </div>
 
-        {/* Sharp Architectural Regime Selector + Play/Pause + Solid Black Workbench Button */}
+        {/* Sharp Architectural Regime Selector + Play/Pause + Vibrant Enlarged Explore More CTA */}
         <div className="flex items-center gap-2 flex-wrap">
-          <div className="hidden md:flex items-center border border-[#111317]/30">
+          <div className="flex flex-wrap items-center border border-[#111317]/30">
             {keyframeVectors.map((kf, idx) => {
               const active = activePresetIdx === idx;
               return (
                 <button
                   key={kf.id}
                   onClick={() => jumpToPreset(idx)}
-                  className={`px-2.5 py-1 text-xs font-semibold uppercase tracking-wide transition cursor-pointer ${
+                  className={`px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-semibold uppercase tracking-wide transition cursor-pointer ${
                     active
                       ? 'bg-[#111317] text-white'
                       : 'text-[#3A3F47] hover:text-[#111317] hover:bg-black/5'
@@ -198,7 +207,7 @@ export const PromotionalFrontpage: React.FC<PromotionalFrontpageProps> = ({
           <button
             onClick={() => setIsPlaying((p) => !p)}
             title={isPlaying ? 'Pause' : 'Play'}
-            className={`p-1.5 border transition cursor-pointer ${
+            className={`p-1.5 border transition cursor-pointer shrink-0 ${
               isPlaying
                 ? 'bg-[#111317] border-[#111317] text-white'
                 : 'border-[#111317]/35 text-[#111317] hover:bg-[#111317] hover:text-white'
@@ -209,36 +218,37 @@ export const PromotionalFrontpage: React.FC<PromotionalFrontpageProps> = ({
 
           <button
             onClick={() => onEnterWorkbench(topMatch?.sampleIndex)}
-            className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-[#111317] hover:bg-[#272B33] text-white text-xs font-bold uppercase tracking-wider transition cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 ml-0.5 bg-gradient-to-r from-[#FF511A] to-[#E63900] hover:from-[#FF6332] hover:to-[#F24108] text-white text-xs sm:text-sm font-extrabold uppercase tracking-wider shadow-[0_4px_16px_rgba(234,56,0,0.42)] hover:shadow-[0_6px_22px_rgba(234,56,0,0.58)] ring-1 ring-[#111317]/20 transition-all cursor-pointer shrink-0"
           >
-            <span>SOM Workbench</span>
-            <ArrowUpRight className="w-3.5 h-3.5" />
+            <span>Explore More</span>
+            <ArrowUpRight className="w-4 h-4 stroke-[2.5]" />
           </button>
         </div>
       </header>
 
-      {/* ORIGINAL 4-COLUMN WINDOW LAYOUT (Restored 100%, framed in minimalist Swiss hairline chrome) */}
-      <div className="relative z-10 flex-1 min-h-0 grid grid-cols-1 xl:grid-cols-12 gap-3.5">
-        {/* WINDOW 01 (3 cols): INPUT METRICS & ORIGINAL 3D INPUT MODEL */}
-        <div className="xl:col-span-3 border border-[#111317]/28 bg-[#D6DAE0]/75 backdrop-blur-sm p-3.5 flex flex-col gap-2.5 min-h-0">
-          <div className="flex items-baseline justify-between shrink-0">
+      {/* RESPONSIVE 4-WINDOW LAYOUT: 1-col (<680px), 2x2 grid (680-1079px), 4-col full-screen (>=1080px) */}
+      <div className="frontpage-grid relative z-10 pb-3 lg:pb-0">
+        {/* WINDOW 01: INPUT METRICS & ORIGINAL 3D INPUT MODEL */}
+        <div className="frontpage-panel border border-[#111317]/28 bg-[#D6DAE0]/75 backdrop-blur-sm p-3.5 flex flex-col gap-2">
+          <div className="flex items-baseline justify-between gap-2 shrink-0">
             <h2 className="text-sm font-black uppercase tracking-wider text-[#111317]">
               <span className="text-[#6C727A] mr-1.5 font-mono">01</span>Input Metrics
             </h2>
-            <span className="text-[10.5px] font-mono font-semibold text-[#5E646C] uppercase">
+            <span className="text-[10.5px] font-mono font-semibold text-[#5E646C] uppercase shrink-0">
               {keyframeVectors[activePresetIdx]?.label}
             </span>
           </div>
 
           {/* Original Solid-Shaded Height-Colored 3D Input Model */}
-          <div className="relative flex-1 min-h-[175px] overflow-hidden border border-[#111317]/35 bg-[#070b14]">
+          <div className="relative flex-1 min-h-0 overflow-hidden border border-[#111317]/35 bg-[#070b14]">
             <ParametricInput3D metrics15d={liveMetrics} />
           </div>
 
-          {/* 6 Input Metric Sliders styled in Reference-Image Solid-Black-Bar + 1px Hairline Track */}
+          {/* 6 Input Metric Sliders with Full Indicator Names */}
           <div className="space-y-1 shrink-0">
             {HERO_SLIDER_INDICES.map((indIdx) => {
               const ind = meta.indicators[indIdx];
+              const fullName = HERO_METRIC_FULL_NAMES[ind.id] ?? ind.name;
               const val = liveMetrics[indIdx];
               const minV = ind.p01;
               const maxV = ind.p99;
@@ -253,14 +263,16 @@ export const PromotionalFrontpage: React.FC<PromotionalFrontpageProps> = ({
                   className="pt-0.5"
                 >
                   <div
-                    className={`flex items-center justify-between px-2.5 py-1 text-xs transition-colors ${
+                    className={`flex items-center justify-between gap-2 px-2.5 py-1 text-[11.5px] leading-tight transition-colors ${
                       isFocused
                         ? 'bg-[#111317] text-white font-bold'
                         : 'text-[#262A30] font-semibold'
                     }`}
                   >
-                    <span>{ind.id}</span>
-                    <span className="font-mono text-[11px]">
+                    <span className="truncate" title={fullName}>
+                      {fullName}
+                    </span>
+                    <span className="font-mono text-[11px] shrink-0 whitespace-nowrap">
                       {ind.id === 'NOB' ? Math.round(val) : val.toFixed(2)}
                       {ind.unit !== '-' && ind.unit !== 'count' ? ` ${ind.unit}` : ''}
                     </span>
@@ -290,18 +302,18 @@ export const PromotionalFrontpage: React.FC<PromotionalFrontpageProps> = ({
           </div>
         </div>
 
-        {/* WINDOW 02 (2 cols): ORIGINAL COLORFUL 10x10 SOM & 100D EMBEDDING VECTORS */}
-        <div className="xl:col-span-2 border border-[#111317]/28 bg-[#D6DAE0]/75 backdrop-blur-sm p-3.5 flex flex-col justify-between gap-2.5 min-h-0">
+        {/* WINDOW 02: ORIGINAL COLORFUL 10x10 SOM & 100D EMBEDDING VECTORS */}
+        <div className="frontpage-panel border border-[#111317]/28 bg-[#D6DAE0]/75 backdrop-blur-sm p-3.5 flex flex-col justify-between gap-2">
           <div className="flex items-start justify-between gap-2 shrink-0">
-            <h2 className="text-[12.5px] leading-snug font-black uppercase tracking-wide text-[#111317]">
+            <h2 className="text-[11.5px] xl:text-[12.5px] leading-snug font-black uppercase tracking-wide text-[#111317]">
               <span className="text-[#6C727A] mr-1.5 font-mono">02</span>Encoding Methods Based on Self-Organizing Map
             </h2>
             <span className="text-[11px] font-mono font-bold text-[#111317] shrink-0 pt-0.5">10×10</span>
           </div>
 
-          <div className="my-auto space-y-3.5">
+          <div className="my-auto space-y-2.5 w-full mx-auto">
             {/* Restored Original Colorful RGB + Glowing BMU 10x10 SOM Grid */}
-            <div className="aspect-square w-full mx-auto grid grid-cols-10 grid-rows-10 gap-0.5 p-1.5 bg-slate-950 border border-[#111317]/40">
+            <div className="frontpage-som-square mx-auto grid grid-cols-10 grid-rows-10 gap-0.5 p-1.5 bg-slate-950 border border-[#111317]/40">
               {Array.from({ length: 100 }, (_, k) => {
                 const sim = Math.pow(1 - (liveRetrieval.somEncoding[k] - minEnc) / encSpan, 3.0);
                 const [wr, wg, wb] = som.rgbColors[k];
@@ -323,8 +335,8 @@ export const PromotionalFrontpage: React.FC<PromotionalFrontpageProps> = ({
               })}
             </div>
 
-            <div className="bg-[#111317] text-white py-2.5 px-2 text-center">
-              <div className="text-lg font-mono font-black">
+            <div className="bg-[#111317] text-white py-2 px-2 text-center">
+              <div className="text-base xl:text-lg font-mono font-black leading-tight">
                 ({Math.floor(liveRetrieval.bmu / 10)}, {liveRetrieval.bmu % 10})
               </div>
               <div className="text-[9.5px] font-semibold uppercase tracking-widest text-white/65 mt-0.5">
@@ -333,12 +345,12 @@ export const PromotionalFrontpage: React.FC<PromotionalFrontpageProps> = ({
             </div>
 
             {/* Restored Original 100D Distance Signature Wave */}
-            <div className="bg-slate-950 border border-[#111317]/40 p-2.5">
-              <div className="flex items-center justify-between gap-1 text-[9.5px] font-mono font-bold text-slate-400 mb-1.5">
-                <span className="tracking-tight">100D EMBEDDING VECTORS</span>
+            <div className="bg-slate-950 border border-[#111317]/40 p-2">
+              <div className="flex items-center justify-between gap-1 text-[9px] xl:text-[9.5px] font-mono font-bold text-slate-400 mb-1">
+                <span className="tracking-tight truncate">100D EMBEDDING VECTORS</span>
                 <span className="text-cyan-300 shrink-0">s(x̂)</span>
               </div>
-              <div className="h-14 flex items-end gap-[1px]">
+              <div className="h-11 xl:h-13 flex items-end gap-[1px]">
                 {Array.from({ length: 50 }, (_, i) => {
                   const v = liveRetrieval.somEncoding[i * 2];
                   const hPct = 14 + (1 - (v - minEnc) / encSpan) * 86;
@@ -359,37 +371,38 @@ export const PromotionalFrontpage: React.FC<PromotionalFrontpageProps> = ({
           </div>
         </div>
 
-        {/* WINDOW 03 (4 cols): ORIGINAL SOLID-SHADED RETRIEVED 3D BLOCKS */}
-        <div className="xl:col-span-4 border border-[#111317]/28 bg-[#D6DAE0]/75 backdrop-blur-sm p-3.5 flex flex-col gap-2.5 min-h-0">
-          <div className="flex items-baseline justify-between shrink-0">
+        {/* WINDOW 03: ORIGINAL SOLID-SHADED RETRIEVED 3D BLOCKS */}
+        <div className="frontpage-panel border border-[#111317]/28 bg-[#D6DAE0]/75 backdrop-blur-sm p-3.5 flex flex-col gap-2">
+          <div className="flex items-baseline justify-between gap-2 shrink-0">
             <h2 className="text-sm font-black uppercase tracking-wider text-[#111317]">
               <span className="text-[#6C727A] mr-1.5 font-mono">03</span>Retrieved Blocks
             </h2>
             {topMatch && (
-              <span className="px-2 py-0.5 bg-[#111317] text-white text-[10.5px] font-mono font-bold">
+              <span className="px-2 py-0.5 bg-[#111317] text-white text-[10.5px] font-mono font-bold shrink-0">
                 d = {topMatch.distance.toFixed(3)}
               </span>
             )}
           </div>
 
           {/* Restored Original Solid-Shaded Height-Colored Block3DViewer */}
-          <div className="flex-1 min-h-[210px] border border-[#111317]/35 overflow-hidden">
+          <div className="flex-1 min-h-0 border border-[#111317]/35 overflow-hidden">
             {topMatch && (
               <Block3DViewer
                 sampleIndex={topMatch.sampleIndex}
                 metrics15d={topMatchMetrics}
                 titleBadge="#1 MATCH"
+                compact={true}
               />
             )}
           </div>
 
           {/* Restored Original Solid Height-Colored #2-#4 3D Cards */}
-          <div className="grid grid-cols-3 gap-2.5 shrink-0">
+          <div className="grid grid-cols-3 gap-2 shrink-0">
             {liveRetrieval.items.slice(1, 4).map((item) => (
               <button
                 key={item.sampleIndex}
                 onClick={() => onEnterWorkbench(item.sampleIndex)}
-                className="bg-slate-950 border border-[#111317]/40 hover:border-[#111317] p-2 flex flex-col items-center transition cursor-pointer"
+                className="min-w-0 overflow-hidden bg-slate-950 border border-[#111317]/40 hover:border-[#111317] p-1.5 xl:p-2 flex flex-col items-center transition cursor-pointer"
               >
                 <div className="w-full flex items-center justify-between text-[10px] font-mono font-bold mb-0.5">
                   <span className="text-sky-300">#{item.rank}</span>
@@ -397,32 +410,33 @@ export const PromotionalFrontpage: React.FC<PromotionalFrontpageProps> = ({
                 </div>
                 <BlockIsoPreview
                   sampleIndex={item.sampleIndex}
-                  size={82}
+                  size={74}
                   colorMode="height"
                   darkBg={true}
+                  className="max-w-full"
                 />
-                <span className="text-[10.5px] font-mono font-bold text-slate-200 mt-1">
-                  AOI #{item.aoiId}
+                <span className="text-[10px] font-mono font-bold text-slate-200 mt-0.5 truncate max-w-full">
+                  Block #{item.aoiId}
                 </span>
               </button>
             ))}
           </div>
         </div>
 
-        {/* WINDOW 04 (3 cols): ORIGINAL SOM-COLORED NEW YORK CITY MAP WITH RADAR BEACONS */}
-        <div className="xl:col-span-3 border border-[#111317]/28 bg-[#D6DAE0]/75 backdrop-blur-sm p-3.5 flex flex-col gap-2.5 min-h-0">
-          <div className="flex items-baseline justify-between shrink-0">
+        {/* WINDOW 04: ORIGINAL SOM-COLORED NEW YORK CITY MAP WITH RADAR BEACONS */}
+        <div className="frontpage-panel border border-[#111317]/28 bg-[#D6DAE0]/75 backdrop-blur-sm p-3.5 flex flex-col gap-2">
+          <div className="flex items-baseline justify-between gap-2 shrink-0">
             <h2 className="text-sm font-black uppercase tracking-wider text-[#111317]">
               <span className="text-[#6C727A] mr-1.5 font-mono">04</span>New York City Map
             </h2>
             {topMatch && (
-              <span className="px-2 py-0.5 bg-[#111317] text-white text-[10.5px] font-mono font-bold">
-                AOI #{topMatch.aoiId}
+              <span className="px-2 py-0.5 bg-[#111317] text-white text-[10.5px] font-mono font-bold shrink-0">
+                Block #{topMatch.aoiId}
               </span>
             )}
           </div>
 
-          <div className="relative flex-1 min-h-[250px] overflow-hidden border border-[#111317]/40 bg-[#060a13]">
+          <div className="relative flex-1 min-h-0 overflow-hidden border border-[#111317]/40 bg-[#060a13]">
             <FrontpageHeroMap
               locations={engine.locations}
               bmus={engine.getAllBmus('AllBlockMetric')}

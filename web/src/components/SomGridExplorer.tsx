@@ -286,7 +286,7 @@ export const SomGridExplorer: React.FC<SomGridExplorerProps> = ({
                 >
                   <BlockIsoPreview sampleIndex={sIdx} size={74} colorMode="height" darkBg={true} />
                   <span className="text-[10px] font-mono text-slate-300 mt-1">
-                    AOI #{aoiIds[sIdx]}
+                    Block #{aoiIds[sIdx]}
                   </span>
                 </button>
               );

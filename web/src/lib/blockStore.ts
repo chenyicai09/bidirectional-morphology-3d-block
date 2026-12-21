@@ -158,7 +158,7 @@ export const blockStore = new BlockGeometryStore();
  */
 export function exportBlockToObj(block: BlockGeometryData): string {
   const lines: string[] = [
-    `# New York City 3D City Block - Sample #${block.sampleIndex} (AOI ID: ${block.aoiId})`,
+    `# New York City 3D City Block - Sample #${block.sampleIndex} (Block ID: ${block.aoiId})`,
     `# Center (Lon, Lat): ${block.lon.toFixed(6)}, ${block.lat.toFixed(6)}`,
     `# Units: meters (local Cartesian tangent plane)`,
     `# Reference: Cai et al. (2025), Sustainable Cities and Society 129, 106441`,
@@ -168,7 +168,7 @@ export function exportBlockToObj(block: BlockGeometryData): string {
   let vOffset = 1;
 
   // Group 1: Ground Block Boundary Plate (z = 0)
-  lines.push(`o Block_Footprint_AOI_${block.aoiId}`);
+  lines.push(`o Block_Footprint_${block.aoiId}`);
   for (const ring of block.aoiRings) {
     if (ring.length < 3) continue;
     const flat: number[] = [];
@@ -188,7 +188,7 @@ export function exportBlockToObj(block: BlockGeometryData): string {
 
   // Group 2: 3D Extruded Buildings
   lines.push('');
-  lines.push(`o Buildings_AOI_${block.aoiId}`);
+  lines.push(`o Buildings_Block_${block.aoiId}`);
   for (let bIdx = 0; bIdx < block.buildings.length; bIdx++) {
     const b = block.buildings[bIdx];
     const h = b.height;

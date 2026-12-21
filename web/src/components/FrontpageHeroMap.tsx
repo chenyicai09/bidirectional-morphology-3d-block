@@ -156,7 +156,7 @@ export const FrontpageHeroMap: React.FC<FrontpageHeroMapProps> = ({
         const idx = item.sampleIndex;
         const sx = w * 0.5 + (locations[idx * 2] - cxLon) * cosLat * scale;
         const sy = h * 0.5 - (locations[idx * 2 + 1] - cyLat) * scale;
-        const label = `#${item.rank} AOI ${item.aoiId}`;
+        const label = `#${item.rank} Block ${item.aoiId}`;
         const tw = ctx.measureText(label).width + 10;
         const offsetX = sx + tw + 14 > w ? -tw - 8 : 9;
         const bx = Math.max(4, Math.min(w - tw - 4, sx + offsetX));
@@ -251,7 +251,7 @@ export const FrontpageHeroMap: React.FC<FrontpageHeroMapProps> = ({
     <canvas
       ref={canvasRef}
       onClick={handleClick}
-      className="w-full h-full block cursor-pointer"
+      className="absolute inset-0 w-full h-full block cursor-pointer"
     />
   );
 };
