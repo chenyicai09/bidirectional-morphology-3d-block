@@ -143,9 +143,9 @@ export const App: React.FC = () => {
   const activeRetrieval: RetrievalResponse | null = useMemo(() => {
     if (!engine) return null;
     if (queryMode === 'block') {
-      return engine.retrieveBySample(targetSampleIndex, metricSetId, retrievalMethod, 8);
+      return engine.retrieveBySample(targetSampleIndex, metricSetId, retrievalMethod, 6);
     }
-    return engine.retrieveByCustomMetrics(customMetrics, metricSetId, retrievalMethod, 8);
+    return engine.retrieveByCustomMetrics(customMetrics, metricSetId, retrievalMethod, 6);
   }, [engine, queryMode, targetSampleIndex, customMetrics, metricSetId, retrievalMethod]);
 
   const allSetsRetrievals = useMemo(() => {
@@ -615,9 +615,9 @@ export const App: React.FC = () => {
           onSelectSample={(sIdx) => inspectBlock(sIdx)}
         />
 
-        {/* Bottom Split: Left Retrieved 3D Urban Forms Gallery | Right NYC Spatial Map */}
-        <section className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-          <div className="xl:col-span-8 rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-4">
+        {/* Bottom Split: Left Retrieved 3D Urban Forms Gallery (6 items, 3x2) | Right Enlarged New York City Spatial Map */}
+        <section className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
+          <div className="xl:col-span-6 rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="text-sm font-semibold text-white">
@@ -654,7 +654,7 @@ export const App: React.FC = () => {
             </div>
 
             {!compareAllSets ? (
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {activeRetrieval.items.map((item) => {
                   const m = engine.getBlockMetrics(item.sampleIndex);
                   const isInspected = inspectedSampleIndex === item.sampleIndex;
@@ -798,7 +798,7 @@ export const App: React.FC = () => {
             )}
           </div>
 
-          <div className="xl:col-span-4">
+          <div className="xl:col-span-6 flex">
             <NycSpatialMap
               locations={engine.locations}
               metrics15d={engine.metrics15d}

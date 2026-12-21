@@ -30,6 +30,8 @@ export const NycSpatialMap: React.FC<NycSpatialMapProps> = ({
   const [zoom, setZoom] = useState<number>(1);
   const [pan, setPan] = useState<[number, number]>([0, 0]);
   const [hoveredIdx, setHoveredIdx] = useState<number>(-1);
+  const [canvasSize, setCanvasSize] = useState<[number, number]>([0, 0]);
+  const wrapRef = useRef<HTMLDivElement | null>(null);
   const dragRef = useRef<{ dragging: boolean; startX: number; startY: number; pan0: [number, number] }>({
     dragging: false,
     startX: 0,
@@ -61,11 +63,22 @@ export const NycSpatialMap: React.FC<NycSpatialMapProps> = ({
   };
 
   useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => {
+      const r = el.getBoundingClientRect();
+      setCanvasSize([Math.round(r.width), Math.round(r.height)]);
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const rect = canvas.getBoundingClientRect();
-    const w = rect.width || 420;
-    const h = rect.height || 360;
+    const w = rect.width || 560;
+    const h = rect.height || 500;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = w * dpr;
     canvas.height = h * dpr;
@@ -167,7 +180,7 @@ export const NycSpatialMap: React.FC<NycSpatialMapProps> = ({
     }
 
     ctx.restore();
-  }, [locations, metrics15d, bmus, som, indicators, aoiIds, colorBy, zoom, pan, targetSampleIndex, retrievedItems, hoveredIdx]);
+  }, [locations, metrics15d, bmus, som, indicators, aoiIds, colorBy, zoom, pan, targetSampleIndex, retrievedItems, hoveredIdx, canvasSize]);
 
   const findNearestBlock = (clientX: number, clientY: number): number => {
     const canvas = canvasRef.current;
@@ -192,7 +205,7 @@ export const NycSpatialMap: React.FC<NycSpatialMapProps> = ({
   };
 
   return (
-    <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-3.5 flex flex-col gap-2.5">
+    <div className="w-full h-full rounded-xl border border-slate-800 bg-slate-900/60 p-4 flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Compass className="w-4 h-4 text-sky-400" />
@@ -244,7 +257,10 @@ export const NycSpatialMap: React.FC<NycSpatialMapProps> = ({
         </div>
       </div>
 
-      <div className="relative w-full h-[290px] rounded-lg overflow-hidden border border-slate-800 bg-[#070b14]">
+      <div
+        ref={wrapRef}
+        className="relative w-full flex-1 min-h-[460px] xl:min-h-[500px] rounded-lg overflow-hidden border border-slate-800 bg-[#070b14]"
+      >
         <canvas
           ref={canvasRef}
           onMouseDown={(e) => {
@@ -282,7 +298,7 @@ export const NycSpatialMap: React.FC<NycSpatialMapProps> = ({
             const factor = e.deltaY < 0 ? 1.18 : 1 / 1.18;
             setZoom((z) => Math.max(1, Math.min(10, z * factor)));
           }}
-          className="w-full h-full block cursor-crosshair"
+          className="absolute inset-0 w-full h-full block cursor-crosshair"
         />
 
         <div className="absolute bottom-2 left-2.5 right-2.5 flex items-center justify-between pointer-events-none text-[10px]">
