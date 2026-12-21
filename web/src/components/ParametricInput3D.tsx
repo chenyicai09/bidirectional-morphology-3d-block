@@ -99,8 +99,8 @@ export const ParametricInput3D: React.FC<ParametricInput3DProps> = ({ metrics15d
     outlineLoop.position.y = 0.25;
     scene.add(outlineLoop);
 
-    // Pool of up to 36 reusable building meshes + edge wireframes for zero GC churn at 60 FPS
-    const MAX_SLOTS = 36;
+    // Pool of up to 96 reusable building meshes + edge wireframes for zero GC churn at 60 FPS
+    const MAX_SLOTS = 96;
     const unitBox = new THREE.BoxGeometry(1, 1, 1);
     unitBox.translate(0, 0.5, 0); // Anchor base at y = 0
     const unitEdges = new THREE.EdgesGeometry(unitBox);
@@ -174,18 +174,23 @@ export const ParametricInput3D: React.FC<ParametricInput3DProps> = ({ metrics15d
         new THREE.Float32BufferAttribute([...p0, ...p1, ...p2, ...p3], 3)
       );
 
-      // Arrange N representative building volumes on perimeter/grid according to NOB & BCR
-      const N = Math.min(MAX_SLOTS, Math.max(1, nobRaw));
+      // Arrange representative building volumes on perimeter/grid/superblock according to NOB, BCR & BA
+      const effectiveN =
+        nobRaw <= 36 ? nobRaw : Math.min(MAX_SLOTS, 36 + Math.round(Math.sqrt(nobRaw - 36) * 3.3));
+      const N = Math.min(MAX_SLOTS, Math.max(1, effectiveN));
+      const isSuperblock = nobRaw > 140 && ba > 70000;
       const cols = Math.max(1, Math.round(Math.sqrt(N * aspect)));
       const rows = Math.max(1, Math.ceil(N / cols));
 
-      const pad = 0.08;
+      const pad = 0.07;
       const cellL = (L * (1 - 2 * pad)) / cols;
       const cellW = (W * (1 - 2 * pad)) / rows;
       const fillRatio = Math.sqrt(Math.min(0.92, bcr * 1.18));
 
-      // Courtyard hollow threshold when BCR < 0.42 and rows >= 3 && cols >= 3
-      const hasCourtyard = bcr < 0.44 && rows >= 3 && cols >= 3;
+      // Courtyard hollow threshold for low-density perimeter blocks (e.g. Case 1), distinct from multi-plot superblocks (Case 6)
+      const hasCourtyard = !isSuperblock && bcr < 0.38 && rows >= 3 && cols >= 3;
+      const midRow = Math.floor(rows / 2);
+      const midCol = Math.floor(cols / 2);
 
       let placed = 0;
       for (let r = 0; r < rows; r++) {
@@ -196,6 +201,10 @@ export const ParametricInput3D: React.FC<ParametricInput3DProps> = ({ metrics15d
 
         for (let c = 0; c < cols; c++) {
           if (placed >= N) break;
+          // Subdivide superblock into 4 mini-blocks via internal cross-street aisles
+          if (isSuperblock && rows >= 5 && cols >= 5 && (r === midRow || c === midCol)) {
+            continue;
+          }
           const isInner =
             hasCourtyard && r > 0 && r < rows - 1 && c > 0 && c < cols - 1;
           if (isInner && N - placed < (rows - r) * cols - c) {
@@ -211,8 +220,8 @@ export const ParametricInput3D: React.FC<ParametricInput3DProps> = ({ metrics15d
           const rawH = wah + wave * sdh * 1.15;
           const bHeight = Math.max(minH * 0.7, Math.min(maxH * 1.05, Math.max(3.5, rawH))) * 0.72;
 
-          const bw = Math.max(3.2, Math.min(cellL, (spanX / cols) * 0.9) * fillRatio * 0.86);
-          const bd = Math.max(3.2, Math.min(cellW, (rowHalfW * 2) / rows) * fillRatio * 0.86);
+          const bw = Math.max(2.1, Math.min(cellL, (spanX / cols) * 0.9) * fillRatio * 0.86);
+          const bd = Math.max(2.1, Math.min(cellW, (rowHalfW * 2) / rows) * fillRatio * 0.86);
 
           const slot = buildingSlots[placed];
           slot.mesh.visible = true;
