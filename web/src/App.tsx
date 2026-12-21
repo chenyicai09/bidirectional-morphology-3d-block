@@ -12,8 +12,7 @@ import {
   Target,
   Eye,
   Play,
-  Sparkles,
-  LayoutDashboard,
+  ArrowUpLeft,
 } from 'lucide-react';
 import type {
   AppMetadata,
@@ -266,23 +265,14 @@ export const App: React.FC = () => {
 
           {/* Right Global Actions */}
           <div className="flex flex-wrap items-center gap-2">
-            {/* Page Switcher: Back to Frontpage Showcase vs Full SOM Research Workbench */}
-            <div className="inline-flex rounded-xl bg-slate-900 p-1 border border-slate-800 mr-1">
-              <button
-                onClick={() => setActivePage('frontpage')}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-white transition cursor-pointer"
-              >
-                <Sparkles className="w-3.5 h-3.5 text-sky-400" />
-                <span>Frontpage</span>
-              </button>
-              <button
-                onClick={() => setActivePage('workbench')}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-500 text-slate-950 shadow transition cursor-pointer"
-              >
-                <LayoutDashboard className="w-3.5 h-3.5" />
-                <span>Workbench</span>
-              </button>
-            </div>
+            {/* Return to Frontpage CTA styled identically to Explore More */}
+            <button
+              onClick={() => setActivePage('frontpage')}
+              className="inline-flex items-center gap-2 px-4 py-2 mr-1 bg-gradient-to-r from-[#FF511A] to-[#E63900] hover:from-[#FF6332] hover:to-[#F24108] text-white text-xs sm:text-sm font-extrabold uppercase tracking-wider shadow-[0_4px_16px_rgba(234,56,0,0.42)] hover:shadow-[0_6px_22px_rgba(234,56,0,0.58)] ring-1 ring-white/15 transition-all cursor-pointer shrink-0"
+            >
+              <ArrowUpLeft className="w-4 h-4 stroke-[2.5]" />
+              <span>Frontpage</span>
+            </button>
 
             <div className="inline-flex rounded-xl bg-slate-900 p-1 border border-slate-800">
               {METRIC_SET_ORDER.map((mId) => {
@@ -365,8 +355,11 @@ export const App: React.FC = () => {
               </button>
             </div>
 
-            <div className="flex items-center gap-1 flex-wrap">
-              <span className="text-[11px] text-slate-400 ml-1 mr-0.5">Paper Fig. 9 Cases:</span>
+            <div className="inline-flex items-center gap-1.5 flex-wrap rounded-lg bg-amber-500/10 border border-amber-400/40 px-2.5 py-1 shadow-[0_0_16px_rgba(245,158,11,0.14)]">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide text-amber-300 mr-1">
+                <span className="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]" />
+                <span>Explore with examples</span>
+              </span>
               {meta.benchmarkCases.map((bc) => {
                 const isCurrent =
                   queryMode === 'block' && targetSampleIndex === bc.sampleIndex;
@@ -375,12 +368,12 @@ export const App: React.FC = () => {
                     key={bc.caseNum}
                     onClick={() => selectTargetBlock(bc.sampleIndex)}
                     title={`${bc.title}\n${bc.desc}`}
-                    className={`px-2 py-0.5 rounded text-xs font-medium border transition cursor-pointer ${
+                    className={`px-2 py-0.5 rounded text-xs font-semibold border transition cursor-pointer ${
                       isCurrent
                         ? isAutoCarousel
-                          ? 'bg-sky-500/25 border-sky-400 text-sky-200 font-semibold animate-pulse'
-                          : 'bg-rose-500/25 border-rose-400 text-rose-200 font-semibold'
-                        : 'bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-600'
+                          ? 'bg-sky-500/30 border-sky-400 text-white shadow-[0_0_10px_rgba(56,189,248,0.35)] animate-pulse'
+                          : 'bg-amber-400 border-amber-300 text-slate-950 shadow-[0_0_10px_rgba(251,191,36,0.4)]'
+                        : 'bg-slate-950/90 border-slate-700 text-slate-200 hover:border-amber-400/70 hover:text-amber-200'
                     }`}
                   >
                     C{bc.caseNum}
@@ -391,13 +384,13 @@ export const App: React.FC = () => {
                 <button
                   onClick={resumeAutoCarousel}
                   title="Resume 9-Case Auto Showcase"
-                  className="ml-1 inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] bg-slate-900 hover:bg-slate-800 border border-slate-700 text-sky-300 transition cursor-pointer"
+                  className="ml-0.5 inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-slate-950 hover:bg-slate-800 border border-amber-400/40 text-amber-200 transition cursor-pointer"
                 >
                   <Play className="w-2.5 h-2.5 fill-current" />
                   <span>Auto 9 Cases</span>
                 </button>
               ) : (
-                <span className="ml-1 px-2 py-0.5 rounded text-[10px] bg-sky-500/15 border border-sky-500/30 text-sky-300">
+                <span className="ml-0.5 px-2 py-0.5 rounded text-[10px] font-medium bg-sky-500/15 border border-sky-500/30 text-sky-300">
                   Auto-cycling 1–9 (click any to lock)
                 </span>
               )}
