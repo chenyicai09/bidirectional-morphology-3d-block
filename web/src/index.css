@@ -73,10 +73,10 @@
   }
 }
 
-/* MacBook & Big Monitor (>= 1080px wide): 4-column horizontal layout */
+/* MacBook & Big Monitor (>= 1080px wide): 4-column horizontal layout (Window 1 narrowed by 1/5 from 3fr -> 2.4fr; +0.6fr added to Window 3 -> 4.6fr) */
 @media (min-width: 1080px) {
   .frontpage-grid {
-    grid-template-columns: 3fr 2.15fr 4fr 2.85fr;
+    grid-template-columns: 2.4fr 2.15fr 4.6fr 2.85fr;
     grid-template-rows: minmax(0, 1fr);
   }
 }

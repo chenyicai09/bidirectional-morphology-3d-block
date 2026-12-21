@@ -229,7 +229,7 @@ export const PromotionalFrontpage: React.FC<PromotionalFrontpageProps> = ({
       {/* RESPONSIVE 4-WINDOW LAYOUT: 1-col (<680px), 2x2 grid (680-1079px), 4-col full-screen (>=1080px) */}
       <div className="frontpage-grid relative z-10 pb-3 lg:pb-0">
         {/* WINDOW 01: INPUT METRICS & ORIGINAL 3D INPUT MODEL */}
-        <div className="frontpage-panel border border-[#111317]/28 bg-[#D6DAE0]/75 backdrop-blur-sm p-3.5 flex flex-col gap-2">
+        <div className="frontpage-panel border border-[#111317]/28 bg-[#D6DAE0]/75 backdrop-blur-sm p-3 xl:p-3.5 flex flex-col gap-2">
           <div className="flex items-baseline justify-between gap-2 shrink-0">
             <h2 className="text-sm font-black uppercase tracking-wider text-[#111317]">
               <span className="text-[#6C727A] mr-1.5 font-mono">01</span>Input Metrics
@@ -263,7 +263,7 @@ export const PromotionalFrontpage: React.FC<PromotionalFrontpageProps> = ({
                   className="pt-0.5"
                 >
                   <div
-                    className={`flex items-center justify-between gap-2 px-2.5 py-1 text-[11.5px] leading-tight transition-colors ${
+                    className={`flex items-center justify-between gap-1.5 px-2 py-1 text-[10.5px] xl:text-[11.5px] leading-tight transition-colors ${
                       isFocused
                         ? 'bg-[#111317] text-white font-bold'
                         : 'text-[#262A30] font-semibold'
